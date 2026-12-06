@@ -30,13 +30,14 @@ import { CollapsarRig } from './collapsarRig.js';
 import { RevenantRig } from './revenantRig.js';
 import { CarillonRig } from './carillonRig.js';
 import { KatanaRig } from './roninRig.js';
+import { CentipedeRig } from './centipedeRig.js';
 import { StunMark } from './stunMark.js';
 import { AdrenalineOrb, ChaserCore } from '../game/pickups.js';
 import { devFlags } from '../game/devFlags.js';
 import { closestOnHurtbox } from '../game/hurtbox.js';
 import { DamageCause } from '../game/damage.js';
 
-const RIGS = { maul: MaulerRig, blades: ShadeRig, tail: LemurRig, fists: BoxerRig, scimitar: CorsairRig, alembic: BlightRig, legs: WeaverRig, nova: NovaRig, shield: BulwarkRig, jet: JetRig, binary: BinaryRig, razor: RazorRig, guns: TyrantRig, eel: MorayRig, comet: CometRig, collapsar: CollapsarRig, revenant: RevenantRig, bell: CarillonRig, katana: KatanaRig };
+const RIGS = { maul: MaulerRig, blades: ShadeRig, tail: LemurRig, fists: BoxerRig, scimitar: CorsairRig, alembic: BlightRig, legs: WeaverRig, nova: NovaRig, shield: BulwarkRig, jet: JetRig, binary: BinaryRig, razor: RazorRig, guns: TyrantRig, eel: MorayRig, comet: CometRig, collapsar: CollapsarRig, revenant: RevenantRig, bell: CarillonRig, katana: KatanaRig, centipede: CentipedeRig };
 
 export class Enemy extends Entity {
   // twin: the second of a pair (a type with a `pair`), wearing its type's `twin` look.
@@ -67,6 +68,7 @@ export class Enemy extends Entity {
     this.widowed = false; // its twin gone (a pair's, see Tether.widow)
     this.lair = null; // its life in the wall, which does its moving (a Moray's, WallLurkAbility)
     this.afterimage = null; // the ghost repeating its every move (a Revenant's, AfterimageAbility)
+    this.crawler = null; // its long body and how it crawls (a Centipede's, CentipedeCrawlAbility)
     this.aloft = false; // up out of reach (a Carillon about to drop, DropAbility): nothing can hit it
     // A shield it holds up ahead (its type's `guard`, the Bulwark's): blows from within its
     // arc glance off, unless it's broken off its arm (until `brokenUntil`).
@@ -148,6 +150,9 @@ export class Enemy extends Entity {
 
   // Its hurtbox in the world, if it's that long (a Moray's whole body).
   hurtOutline() { return this.lair?.outline() ?? null; }
+
+  // Its hurtbox as capsules in the world, if it's that long and lithe (a Centipede's body).
+  hurtCapsules() { return this.crawler?.hurtCapsules() ?? null; }
 
   // Where a blow from `p` lands: the nearest point of its hurtbox.
   closestPoint(p) { return closestOnHurtbox(this, p); }
@@ -235,9 +240,9 @@ export class Enemy extends Entity {
     if (dir.x * dir.x + dir.y * dir.y < 0.0001) dir = fromAngle(b.rotation);
     dir = norm(dir);
     this.lastHitDir = dir;
-    // Particles spray out of the far side of the body.
-    const off = b.radius + this.type.particleOffset;
-    const x = b.pos.x + dir.x * off, y = b.pos.y + dir.y * off, angle = Math.atan2(dir.y, dir.x);
+    // Particles spray out of the far side of the body (a long one's, `sprayAtHit`, from where it was hit).
+    const at = this.type.sprayAtHit ? hitPoint : b.pos, off = this.type.sprayAtHit ? this.type.particleOffset : b.radius + this.type.particleOffset;
+    const x = at.x + dir.x * off, y = at.y + dir.y * off, angle = Math.atan2(dir.y, dir.x);
     this.world.effects.burst(x, y, angle, PARTICLES.enemyHit);
     this.world.effects.burst(x, y, angle, { ...PARTICLES.enemyHitTinted, color: this.hitColor });
     this.world.effects.burst(x, y, angle, { ...PARTICLES.enemyHitGore, color: this.hitColor });

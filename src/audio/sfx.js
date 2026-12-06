@@ -971,6 +971,75 @@ const SOUNDS = {
     tone(v, { freq: 1980, to: 1960, dur: 1.6, vol: 0.04, attack: 0.01 });
     noise(v, { freq: 700, to: 300, q: 0.8, dur: 1.8, vol: 0.12, attack: 0.3 });
   },
+  // the Centipede
+  centipedeSkitter(v) { // its legs on the floor: a few dry clicks, close together
+    for (let i = 0; i < 4; i++) noise(v, { filter: 'highpass', freq: 3800 + Math.random() * 2400, at: i * 0.018 + Math.random() * 0.01, dur: 0.012, vol: 0.05, attack: 0.001 });
+  },
+  centipedeRear(v) { // rearing up: a dry hiss drawn in, its legs clicking under it
+    noise(v, { filter: 'highpass', freq: 2600, to: 5200, dur: 0.5, vol: 0.09, attack: 0.25 });
+    for (let i = 0; i < 6; i++) noise(v, { filter: 'highpass', freq: 4200, at: 0.05 + i * 0.06, dur: 0.012, vol: 0.05, attack: 0.001 });
+  },
+  centipedeLunge(v) { // the strike: a rushing hiss
+    noise(v, { freq: 1600, to: 4200, q: 0.8, dur: 0.18, vol: 0.22, attack: 0.006 });
+    noise(v, { filter: 'highpass', freq: 5000, dur: 0.14, vol: 0.08, attack: 0.01 });
+  },
+  centipedeSnap(v) { // its fangs snapping shut: a hard double click
+    noise(v, { filter: 'highpass', freq: 2800, dur: 0.02, vol: 0.32, attack: 0.001 });
+    noise(v, { filter: 'highpass', freq: 3400, at: 0.035, dur: 0.018, vol: 0.24, attack: 0.001 });
+    tone(v, { type: 'triangle', freq: 900, to: 300, dur: 0.05, vol: 0.06 });
+  },
+  centipedeRattle(v) { // bristling all down its length: a rattle swelling, quickening
+    for (let i = 0, t = 0; t < 0.75; i++, t += 0.05 - t * 0.045) noise(v, { filter: 'highpass', freq: 3000 + (i % 3) * 900, at: t, dur: 0.014, vol: 0.03 + t * 0.09, attack: 0.001 });
+    noise(v, { filter: 'highpass', freq: 3200, to: 4800, dur: 0.8, vol: 0.05, attack: 0.5 });
+  },
+  centipedeCoil(v) { // racing round them: a long skittering rush
+    for (let i = 0; i < 26; i++) noise(v, { filter: 'highpass', freq: 3600 + Math.random() * 2000, at: i * 0.045 + Math.random() * 0.015, dur: 0.012, vol: 0.06, attack: 0.001 });
+    noise(v, { freq: 900, to: 1500, q: 0.7, dur: 1.2, vol: 0.06, attack: 0.1 });
+  },
+  centipedeSpike(v) { // its legs spiking in: four hard stabs at once, a crack under them
+    for (let i = 0; i < 4; i++) noise(v, { filter: 'highpass', freq: 2400 + i * 500, at: i * 0.008, dur: 0.03, vol: 0.16, attack: 0.001 });
+    noise(v, { freq: 1300, to: 600, q: 1.2, dur: 0.12, vol: 0.18, attack: 0.002 });
+    tone(v, { type: 'triangle', freq: 420, to: 140, dur: 0.1, vol: 0.08 });
+  },
+  centipedeWhip(v) { // an antenna lashing: a thin whistle through the air and a crack at the end
+    noise(v, { freq: 2600, to: 6000, q: 3, dur: 0.16, vol: 0.1, attack: 0.04 });
+    noise(v, { filter: 'highpass', freq: 4200, at: 0.13, dur: 0.02, vol: 0.2, attack: 0.001 });
+  },
+  centipedeThrust(v) { // its antennae thrust out as a spear: a sharp rushing hiss and its legs stamping in
+    noise(v, { freq: 2200, to: 5200, q: 1.4, dur: 0.14, vol: 0.2, attack: 0.004 });
+    for (let i = 0; i < 4; i++) noise(v, { filter: 'highpass', freq: 3600, at: i * 0.022, dur: 0.012, vol: 0.08, attack: 0.001 });
+  },
+  centipedeHiss(v) { // its ring closed: a long hiss through its fangs
+    noise(v, { filter: 'highpass', freq: 3800, to: 3200, dur: 0.55, vol: 0.12, attack: 0.06 });
+    noise(v, { freq: 6500, q: 3, dur: 0.5, vol: 0.04, attack: 0.1 });
+  },
+  centipedeBristle(v) { // its legs stiffening: brittle creaks
+    for (let i = 0; i < 7; i++) tone(v, { type: 'square', freq: 1400 + i * 170, to: 1100 + i * 120, at: i * 0.09, dur: 0.03, vol: 0.018, out: dull(v, 3200, 1) });
+    noise(v, { filter: 'highpass', freq: 3000, dur: 0.7, vol: 0.04, attack: 0.4 });
+  },
+  centipedeNeedle(v) { // a leg shed and flung: a thin crack and a whistle
+    noise(v, { filter: 'highpass', freq: 3600, dur: 0.02, vol: 0.18, attack: 0.001 });
+    noise(v, { freq: 5200, to: 2600, q: 4, dur: 0.12, vol: 0.07, attack: 0.004 });
+  },
+  centipedeDig(v) { // turning into the wall: a grinding scrape
+    noise(v, { freq: 500, to: 900, q: 1.2, dur: 0.4, vol: 0.14, attack: 0.05, out: grit(v, 1, 0.5) });
+  },
+  centipedeSink(v) { // gone into the wall: rubble sliding, its legs clicking away into it
+    noise(v, { filter: 'lowpass', freq: 1100, to: 250, dur: 0.5, vol: 0.22, attack: 0.01 });
+    for (let i = 0; i < 8; i++) noise(v, { filter: 'highpass', freq: 3000, at: 0.05 + i * 0.07, dur: 0.012, vol: 0.05 - i * 0.005, attack: 0.001 });
+  },
+  centipedeScratch(v) { // scratching at the wall from inside
+    for (let i = 0; i < 3; i++) noise(v, { freq: 2200 + Math.random() * 1500, q: 2, at: i * 0.025, dur: 0.03, vol: 0.09, attack: 0.002 });
+  },
+  centipedeEmerge(v) { // bursting out of the wall: rubble and a shriek of a hiss
+    noise(v, { filter: 'lowpass', freq: 1400, to: 200, dur: 0.4, vol: 0.4, attack: 0.002 });
+    tone(v, { freq: 80, to: 40, dur: 0.3, vol: 0.25, attack: 0.002, out: grit(v, 1.2, 0.4) });
+    noise(v, { filter: 'highpass', freq: 3000, to: 5500, at: 0.02, dur: 0.3, vol: 0.16, attack: 0.01 });
+  },
+  centipedeDying(v) { // its legs rattling on, slower and slower, and a long breath out
+    for (let i = 0, t = 0; t < 2; i++, t += 0.035 + t * 0.12) noise(v, { filter: 'highpass', freq: 3200 + (i % 4) * 600, at: t, dur: 0.014, vol: 0.1 * (1 - t / 2.2), attack: 0.001 });
+    noise(v, { filter: 'highpass', freq: 2400, to: 1200, dur: 2, vol: 0.08, attack: 0.05 });
+  },
   // the Collapsar
   collapsarHum(v) { // its weight, always there: a deep beating hum, swelling and falling away
     for (const freq of [41, 41.7]) tone(v, { freq, dur: 2.9, vol: 0.13, attack: 0.9 });

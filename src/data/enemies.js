@@ -411,6 +411,35 @@ export const ENEMY_TYPES = {
       repeatWeight: 0.15,
       passives: [{ ability: 'RoninRiposte' }] },
   },
+  // The Centipede: a great centipede of glossy black chitin flecked with stars, forty segments
+  // long, on pale spindly legs (`rig`, see centipedeRig.js). It crawls in fits, creeping,
+  // darting, freezing still, and keeps to the walls, rolled up onto them side on, its legs
+  // hooked over the rim (CentipedeCrawl); all of it is solid. It rears and strikes; runs a ring
+  // round the player and spikes its legs in at them; sheds its legs at them; sinks into the
+  // wall to come up by them and burst out; and lashes and thrusts with its antennae, now and
+  // then straight after a strike. Only its antennae's attacks are stunned by a parry; the rest
+  // glance off it, hurting it.
+  centipede: {
+    name: 'Centipede', maxHealth: 2000, damage: 7, radius: 0.5, mass: 100, linearDamping: 1,
+    knockbackResistance: 1, knockbackMovementPause: 0,
+    minAdrenalineDrops: 3, maxAdrenalineDrops: 5, isChaser: true, flashDuration: 0.12, particleOffset: 0.1, hitColor: 0xb6a4ff, sfxPitch: 1,
+    navFootprint: 1, sprayAtHit: true,
+    visual: { kind: 'sprite', outline: 'centipede_idle', void: 'centipede_idle_void', size: 1.4, sparkleCount: 0, rig: 'centipede' },
+    dying: { time: 2.2, sound: 'centipedeDying' },
+    ai: { ...AI_DEFAULTS, aggroRange: 14, orbitRadius: 5, attackEngageRange: 7, moveSpeed: 3.5, orbitSpeed: 3.2, repositionSpeed: 3.4,
+      maxTurnSpeed: 7, turnSmoothTime: 0.08, decisionDelayRange: { x: 0.4, y: 0.9 }, repositionDurationRange: { x: 0.6, y: 1.4 }, recoverDuration: 0.4,
+      movementResponsiveness: 0.25,
+      attacks: [
+        { ability: 'CentipedeLunge', weight: 0.3 },
+        { ability: 'CentipedeCoil', weight: 0.2 },
+        { ability: 'CentipedeShed', weight: 0.2 },
+        { ability: 'CentipedeAmbush', weight: 0.15 },
+        { ability: 'CentipedeWhip', weight: 0.2 },
+        { ability: 'CentipedeSpear', weight: 0.15 },
+      ],
+      repeatWeight: 0.15,
+      passives: [{ ability: 'CentipedeCrawl' }] },
+  },
 };
 
 // Guardians lose patience as a floor drags on (src/game/guardianRage.js). A floor's fill

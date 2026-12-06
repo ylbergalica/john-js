@@ -593,12 +593,12 @@ export class World {
 
   // ── shared services ──────────────────────────────────────────────
   // Flow field toward the player (or what enemies hunt in their place) for actors of the
-  // given footprint (tiles).
+  // given footprint (tiles); a bigger one's laid off the one-tile field (see NavField).
   navField(footprint, searchRadius, refreshInterval) {
     let field = this.navFields.get(footprint);
     if (!field) this.navFields.set(footprint, (field = new NavField(this.level.grid, footprint)));
     const p = this.quarry;
-    if (p) field.update(p.body.pos, this.time, refreshInterval, searchRadius);
+    if (p) field.update(p.body.pos, this.time, refreshInterval, searchRadius, footprint > 1 ? this.navField(1, 2, refreshInterval) : null);
     return field;
   }
 

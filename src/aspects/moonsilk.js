@@ -98,7 +98,7 @@ class Haul {
   constructor(world, t, { pull, gap, force, maxSpeed, maxTime }) {
     this.world = world;
     this.t = t;
-    const rooted = t.lair || (t.isProp && (t.type?.mass ?? Infinity) >= ROOTED) || t.hurtOutline?.();
+    const rooted = t.lair || (t.isProp && (t.type?.mass ?? Infinity) >= ROOTED) || t.hurtOutline?.() || t.crawler;
     this.left = rooted ? 0 : pull;
     this.gap = gap;
     this.force = force;

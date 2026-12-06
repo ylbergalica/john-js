@@ -783,6 +783,94 @@ export const ABILITIES = {
     bladeHit: { inner: 0, radius: 0.24, samples: 24 },
     parryKnockback: 10, strikeSound: 'roninBigSlash',
   },
+  // The Centipede's (CENTIPEDE; centipedeBody.js, centipedeRig.js). Its crawl: never picked
+  // by its AI, its body laid along the way its head went and its moving, in fits (`mode`s:
+  // creeping at `creep` × its pace, darting at `dart` ×, freezing still, `odds` of the first
+  // two, each lasting `time` [min, max]; chasing from `dartPast` beyond its reach, it darts).
+  // Within `hug.reach` of a wall it runs along it, `hug.gap` off it (pulled back `hug.pull`),
+  // turning back along it only for a way `hug.turn` along it, and leaves it only chasing
+  // straight out (`hug.leave`); circling the player it drifts (`hug.drift`) for any wall
+  // within `hug.seek`. Its head turns the way it goes (`turn`),
+  // and it never turns round a circle tighter than `turnRadius`, so its body curves after it. Out of a wall it's been left
+  // in, it works its way at `surfaceSpeed`. It skitters every `skitterEvery` [slow, fast];
+  // shed legs grow back over `regrow`. It can be struck all along its body as wide as it's
+  // drawn, its head `front` out ahead of its middle; its whole body is solid to the player,
+  // `solid` × as thick as that.
+  CentipedeCrawl: {
+    type: 'centipedeCrawl', cooldown: 0, range: 0, windUpTime: 0, duration: 0, recoveryTime: 0, damageMultiplier: 0, parryStunTime: 0,
+    creep: 0.45, dart: 1.25, odds: [0.42, 0.32], time: { creep: [1, 2.6], dart: [0.35, 0.8], freeze: [0.5, 1.3] }, dartPast: 3,
+    hug: { reach: 1.7, gap: 0.06, pull: 2.5, turn: 0.25, leave: 0.55, seek: 5, drift: 0.7 },
+    turn: 10, turnRadius: 0.9, surfaceSpeed: 6, skitterEvery: [0.22, 0.08], regrow: 1.6, front: 0.75, solid: 1,
+  },
+  // Lunge: its head rears up, fangs spreading, edging in at `creep`; then it strikes along its
+  // locked aim, `reach` at most (short of walls), at `speed`. Parried, the bite's turned aside there
+  // and it's hurt, not stunned (`unstunned`), carrying on into its recovery. Now and
+  // then (`followUp.chance`) it goes straight on into one of `followUp.abilities` that's ready.
+  CentipedeLunge: {
+    type: 'centipedeLunge', tell: 'centipedeLunge', cooldown: 2.2, range: 7.5, minRange: 1.5, windUpTime: 0.65, lockTime: 0.18, duration: 0, recoveryTime: 0.55,
+    damageMultiplier: 1, parryStunTime: 0, unstunned: true, ...clearPath({ x: 1, y: 1 }, 0.6),
+    reach: 7.5, speed: 24, creep: 0.8, hitboxRadius: 0.75, hitboxAhead: 0.3, hitboxArcDeg: 170, strikeSound: 'centipedeLunge',
+    followUp: { chance: 0.5, abilities: ['CentipedeWhip', 'CentipedeSpear'] },
+  },
+  // Coil: its legs bristle, rattling; then it runs at `speed` round the player, `radius` out
+  // (its middle moved off them to keep the ring `clearance` off any wall; none to be had, it
+  // doesn't), on `overlap` past a whole turn, walling them in. Closed, its legs curl up under it
+  // (over `fold`) but `spikes` spaced round the ring (from segment `spikeFrom`), on its inside,
+  // drawn back `cock` long and aimed at the middle through `curl`; then they spike in over
+  // `spikeTime`, to `short` of the middle (`spikeRadius` thick, drawn `spikeThick` × as thick as
+  // its legs), holding `spikeHold`. Given up
+  // after `timeout` if it can't close. Parried, it's hurt, not stunned (`unstunned`), and the
+  // spikes draw back out.
+  CentipedeCoil: {
+    type: 'centipedeCoil', tell: 'centipedeCoil', cooldown: 7, range: 6, minRange: 1.5, windUpTime: 0.8, lockTime: 0, duration: 0, recoveryTime: 0.7,
+    damageMultiplier: 1.2, parryStunTime: 0, unstunned: true, requireClearAttackPath: false,
+    radius: 2.94, clearance: 0.7, speed: 16, overlap: 1, timeout: 4,
+    fold: 0.25, curl: 0.75, spikes: 4, spikeFrom: 3, cock: 0.8, spikeTime: 0.08, short: 0.15, spikeRadius: 0.14, spikeThick: 1.8, spikeHold: 0.22,
+    strikeSound: 'centipedeCoil',
+  },
+  // Shed: `count` legs `spacing` segments apart (from segment `from`), on its side nearest the
+  // player, stiffen and burn, turning out `legReach` at them, following them; it sheds them
+  // `every` apart, each one's aim locking `lockTime` before it goes (the first) or `aimLock`
+  // (the rest), each coming away whole and flying point first at `speed` for `lifetime`,
+  // hurting all along it (`legRadius` thick); they grow back (CentipedeCrawl.regrow).
+  // A leg parried breaks, hurting it, but it isn't stunned.
+  CentipedeShed: {
+    type: 'centipedeShed', tell: 'centipedeShed', cooldown: 5, range: 10, minRange: 2, windUpTime: 0.85, lockTime: 0.25, duration: 0, recoveryTime: 0.5,
+    damageMultiplier: 0.6, parryStunTime: 0, unstunned: true, requireClearAttackPath: false,
+    count: 5, spacing: 3, from: 3, legReach: 1.5, legRadius: 0.1, every: 0.26, aimLock: 0.12, speed: 15, lifetime: 1.2,
+  },
+  // Ambush: within `nearWall` of a wall it turns into it and sinks in at `sinkSpeed`, and runs
+  // along inside at `travelSpeed` (looking again every `routeEvery`) toward the player, wholly in
+  // the wall out of reach, for `minTravel` at least and `maxTravel` at most; then scratches at
+  // the wall's edge nearest them for `peek` (stirring it `stir` every `stirEvery`) and bursts
+  // out at them along its locked aim, `reach` at most, at `speed`. Parried, the bite's turned aside
+  // and it's hurt, not stunned (`unstunned`).
+  CentipedeAmbush: {
+    type: 'centipedeAmbush', tell: 'centipedeAmbush', cooldown: 9, range: 14, minRange: 4, windUpTime: 0.45, lockTime: 0, duration: 0, recoveryTime: 0.5,
+    damageMultiplier: 1.3, parryStunTime: 0, unstunned: true, requireClearAttackPath: false,
+    nearWall: 1.6, sinkSpeed: 7, travelSpeed: 10, routeEvery: 0.3, minTravel: 0.9, maxTravel: 3.2, peek: 0.6, stir: 0.5, stirEvery: 0.12,
+    reach: 7.5, speed: 22, hitboxRadius: 0.75, hitboxAhead: 0.3, hitboxArcDeg: 170, strikeSound: 'centipedeSink',
+    shake: { duration: 0.2, strength: 0.25, frequency: 22 },
+    dust: { count: 12, speed: 4.5, lifetime: 0.4, size: 0.28, coneDeg: 90 },
+  },
+  // Whip: one antenna lashing across its front, or one then the other, `lashRadius` thick (see
+  // CentipedeWhipAbility for the rest). Straight after a Lunge, it winds up `chainWindUp`.
+  CentipedeWhip: {
+    type: 'centipedeWhip', tell: 'centipedeWhip', cooldown: 3.5, range: 4.4, minRange: 0, windUpTime: 0.7, lockTime: 0.2, duration: 0, recoveryTime: 0.5,
+    damageMultiplier: 0.8, parryStunTime: 1.5, requireClearAttackPath: false,
+    oneOdds: 0.5, cock: [[0.3, 1.2, 0.3], [0.7, 1.9, -0.35], [1, 2.1, -0.55]], rear: 0.35,
+    across: -1, swingTime: 0.18, over: 0.3, settle: 0.14, lag: 1, snap: 0.6, delay: 0.5, lashRadius: 0.16,
+    chainWindUp: 0.42, strikeSound: 'centipedeWhip',
+  },
+  // Spear: it steps in and thrusts its antennae out together as a spear, `lashRadius` thick
+  // (see CentipedeSpearAbility for the rest). Straight after a Lunge, it winds up `chainWindUp`.
+  CentipedeSpear: {
+    type: 'centipedeSpear', tell: 'centipedeSpear', cooldown: 4, range: 6.6, minRange: 0, windUpTime: 0.8, lockTime: 0.2, duration: 0, recoveryTime: 0.6,
+    damageMultiplier: 1.1, parryStunTime: 1.7, requireClearAttackPath: false,
+    rear: 0.7, draw: [[0.3, 1.4, 0.3, 0.85, 0.4], [0.75, 0.95, -1.1, 0.6, 2.2], [1, 0.85, -1.25, 0.55, 2.5]],
+    spear: { angle: 0.2, bend: -0.45 }, thrustTime: 0.12, straighten: 0.45, stretch: 1.1, hold: 0.22, step: 2, stepSpeed: 18, lashRadius: 0.17,
+    chainWindUp: 0.48, strikeSound: 'centipedeThrust',
+  },
   WardenDash: {
     type: 'dash', tell: 'charge', cooldown: 3, range: 7, windUpTime: 1, duration: 1, recoveryTime: 0.5,
     damageMultiplier: 1, parryStunTime: 1, ...clearPath({ x: 1.25, y: 1.25 }, 0.35),

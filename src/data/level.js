@@ -67,6 +67,7 @@ export const BASE_LEVEL_CONFIG = {
     { type: 'blight', weight: 1, fromFloor: 6, toFloor: 10 },
     { type: 'carillon', weight: 1, fromFloor: 6, toFloor: 10 },
     { type: 'ronin', weight: 1, fromFloor: 11, toFloor: 20 },
+    { type: 'centipede', weight: 1, fromFloor: 11, toFloor: 20 },
   ],
 };
 

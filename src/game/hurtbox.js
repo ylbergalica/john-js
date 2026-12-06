@@ -1,12 +1,16 @@
 // Where an enemy or prop can be struck: its round body, unless it or its type gives its
 // own outline (`hurtbox`: a convex polygon of [x, y] points in its frame, +x forward; a
 // Bulwark's changes with its shield off), which turns with it, or it gives one in the world
-// (`hurtOutline()`: [{ x, y }], a Weaver's thread, a Moray's long body; null: none just now).
-// Everything the player strikes with tests these.
+// (`hurtOutline()`: [{ x, y }], a Weaver's thread, a Moray's long body; null: none just now),
+// or capsules in the world (`hurtCapsules()`: [{ ax, ay, bx, by, r }], a Centipede's body, which
+// can cross itself as an outline can't). Everything the player strikes with tests these.
 import { circleVsBox, segmentPointDistSq } from '../engine/physics.js';
 
-// The hurtbox in the world: { type: 'circle', x, y, r } or { type: 'poly', points: [{ x, y }] }.
+// The hurtbox in the world: { type: 'circle', x, y, r }, { type: 'poly', points: [{ x, y }] }
+// or { type: 'group', parts: [capsule] }.
 export function hurtShape(t) {
+  const caps = t.hurtCapsules?.();
+  if (caps) return { type: 'group', parts: caps.map((c) => ({ type: 'capsule', ...c })) };
   const points = t.hurtOutline?.();
   if (points) return { type: 'poly', points };
   const b = t.body, outline = t.hurtbox ?? t.type?.hurtbox;
@@ -19,6 +23,7 @@ export function hurtShape(t) {
 export function hurtDistance(t, x, y) {
   const h = hurtShape(t);
   if (h.type === 'circle') return Math.hypot(x - h.x, y - h.y) - h.r;
+  if (h.type === 'group') return Math.min(...h.parts.map((c) => Math.sqrt(segmentPointDistSq(c.ax, c.ay, c.bx, c.by, x, y)) - c.r));
   const d = Math.sqrt(edgeDistSq(h.points, x, y));
   return pointInPoly(h.points, x, y) ? -d : d;
 }
@@ -30,6 +35,7 @@ export function hurtByCircle(t, x, y, r) { return hurtDistance(t, x, y) <= r; }
 export function hurtBySegment(t, ax, ay, bx, by, r) {
   const h = hurtShape(t);
   if (h.type === 'circle') return segmentPointDistSq(ax, ay, bx, by, h.x, h.y) <= (h.r + r) ** 2;
+  if (h.type === 'group') return h.parts.some((c) => segmentsDistSq(ax, ay, bx, by, c.ax, c.ay, c.bx, c.by) <= (c.r + r) ** 2);
   if (pointInPoly(h.points, ax, ay)) return true;
   return forEdges(h.points, (p, q) => segmentsDistSq(ax, ay, bx, by, p.x, p.y, q.x, q.y) <= r * r);
 }
@@ -38,6 +44,7 @@ export function hurtBySegment(t, ax, ay, bx, by, r) {
 export function hurtByBox(t, box) {
   const h = hurtShape(t);
   if (h.type === 'circle') return circleVsBox(h.x, h.y, h.r, box);
+  if (h.type === 'group') return h.parts.some((c) => alongCapsule(c, (x, y) => circleVsBox(x, y, c.r, box)));
   const c = Math.cos(box.angle), s = Math.sin(box.angle);
   const corner = (u, v) => ({ x: box.x + c * u - s * v, y: box.y + s * u + c * v });
   return polysTouch(h.points, [corner(-box.hw, -box.hh), corner(box.hw, -box.hh), corner(box.hw, box.hh), corner(-box.hw, box.hh)]);
@@ -46,6 +53,7 @@ export function hurtByBox(t, box) {
 // Whether a polygon ([{ x, y }], any shape) touches the hurtbox.
 export function hurtByPoly(t, poly) {
   const h = hurtShape(t);
+  if (h.type === 'group') return h.parts.some((c) => pointInPoly(poly, c.ax, c.ay) || forEdges(poly, (p, q) => segmentsDistSq(c.ax, c.ay, c.bx, c.by, p.x, p.y, q.x, q.y) <= c.r * c.r));
   return h.type === 'circle' ? circleTouchesPoly(poly, h.x, h.y, h.r) : polysTouch(h.points, poly);
 }
 
@@ -56,6 +64,14 @@ export function closestOnHurtbox(t, p) {
     const dx = p.x - h.x, dy = p.y - h.y, l = Math.hypot(dx, dy);
     if (l < 1e-6) return { x: h.x + h.r * Math.cos(t.body.rotation), y: h.y + h.r * Math.sin(t.body.rotation) };
     return { x: h.x + (dx / l) * h.r, y: h.y + (dy / l) * h.r };
+  }
+  if (h.type === 'group') { // the nearest point on any of them (from outside, on the outside of them all)
+    let best = null, bestD = Infinity;
+    for (const c of h.parts) {
+      const q = nearestOnSegment({ x: c.ax, y: c.ay }, { x: c.bx, y: c.by }, p), dx = p.x - q.x, dy = p.y - q.y, l = Math.hypot(dx, dy), d = l - c.r;
+      if (d < bestD) { bestD = d; best = l > 1e-6 ? { x: q.x + (dx / l) * c.r, y: q.y + (dy / l) * c.r } : q; }
+    }
+    return best;
   }
   let best = null, bestD = Infinity;
   forEdges(h.points, (a, b) => {
@@ -71,6 +87,14 @@ export function circleTouchesPoly(poly, x, y, r) {
 }
 
 // Geometry ------------------------------------------------------------------
+// Calls fn(x, y) at points along a capsule's spine, no further apart than its radius; true as
+// soon as it returns true (circles there of its radius cover it).
+function alongCapsule(c, fn) {
+  const n = Math.max(1, Math.ceil(Math.hypot(c.bx - c.ax, c.by - c.ay) / Math.max(0.05, c.r)));
+  for (let i = 0; i <= n; i++) if (fn(c.ax + ((c.bx - c.ax) * i) / n, c.ay + ((c.by - c.ay) * i) / n)) return true;
+  return false;
+}
+
 // Calls fn(a, b) for each edge of `poly`; true as soon as it returns true.
 function forEdges(poly, fn) {
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) if (fn(poly[j], poly[i])) return true;

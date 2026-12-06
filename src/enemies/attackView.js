@@ -18,9 +18,10 @@
 //   EmberLook      the same for the Comet's embers.
 //   DarkOrbLook    the same for the Collapsar's orb, a gravity well in the making.
 //   CoalLook       the same for its shots and shards.
+//   LegLook        the Centipede's shed legs, flung.
 //   CueFlash       one parry cue star (EnemyAttackFx's, or one an attack shows on its own).
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
-import { ATTACK_FX, BLOB as BL, COMET as CO, COLLAPSAR as CL, CRESCENT as CR, FIXED_DT, MIST_BALL as M, TYRANT as TY, WEB as WB } from '../data/config.js';
+import { ATTACK_FX, BLOB as BL, CENTIPEDE as CE, COMET as CO, COLLAPSAR as CL, CRESCENT as CR, FIXED_DT, MIST_BALL as M, TYRANT as TY, WEB as WB } from '../data/config.js';
 import { clamp01, lerp, lerpColor, smoothStep01, randInsideUnitCircle, TAU } from '../engine/math.js';
 import { sfx } from '../audio/sfx.js';
 import { tex } from '../render/assets.js';
@@ -1091,6 +1092,41 @@ export class CoalLook {
   destroy() { this.container.destroy({ children: true }); }
 }
 
-export const PROJECTILE_LOOKS = { orb: ProjectileLook, mist: MistBallLook, crescent: CrescentLook, blob: BlobLook, canister: CanisterLook, silk: SilkLook, bolt: BoltLook, shell: ShellLook, ember: EmberLook, darkOrb: DarkOrbLook, coal: CoalLook };
+// One of the Centipede's legs, shed and flying point first (CENTIPEDE.thrown): drawn as it was on
+// its body, stiffened and burning, its thigh at the back, tapering to its point; `size` long.
+export class LegLook {
+  get color() { return CE.thrown.color; }
+  get maxTrail() { return 0; }
+
+  constructor(parent) {
+    const T = CE.thrown, L = CE.legs, k = T.knee, w = (v) => v / 2;
+    this.container = new Container();
+    this.halo = sprite(tex.mist, this.container, { blendMode: 'add', tint: T.halo.color });
+    this.halo.visible = true;
+    // Along x from -0.5 (its hip) to 0.5 (its point), widths in tiles (scaled along x only).
+    const x0 = -0.5, xk = -0.5 + k;
+    this.leg = new Graphics()
+      .poly([x0, -w(L.femur[0]), xk, -w(L.femur[1]), xk, w(L.femur[1]), x0, w(L.femur[0])]).fill({ color: T.color, alpha: T.alpha })
+      .poly([xk, -w(L.tibia[0]), 0.5, -w(L.tibia[1]), 0.5, w(L.tibia[1]), xk, w(L.tibia[0])]).fill({ color: T.color, alpha: T.alpha })
+      .poly([x0, 0, x0 + 0.02, -w(L.femur[0]), x0 + 0.02, w(L.femur[0])]).fill({ color: T.joint, alpha: T.alpha });
+    this.container.addChild(this.leg);
+    parent.addChild(this.container);
+  }
+
+  render(now, x, y, rot, size) {
+    const H = CE.thrown.halo;
+    this.container.position.set(x, y);
+    this.leg.rotation = rot;
+    this.leg.scale.set(size, 1);
+    this.halo.width = size * H.size;
+    this.halo.height = H.width;
+    this.halo.rotation = rot;
+    this.halo.alpha = H.alpha * (0.8 + 0.2 * Math.sin(now * 40));
+  }
+
+  destroy() { this.container.destroy({ children: true }); }
+}
+
+export const PROJECTILE_LOOKS = { leg: LegLook, orb: ProjectileLook, mist: MistBallLook, crescent: CrescentLook, blob: BlobLook, canister: CanisterLook, silk: SilkLook, bolt: BoltLook, shell: ShellLook, ember: EmberLook, darkOrb: DarkOrbLook, coal: CoalLook };
 // The colour a look bursts into, by an ability's `look`.
 export const lookColor = (look) => ({ mist: M.color, blob: BL.color, canister: BL.color, bolt: TY.bolt.color, shell: TY.shell.color, ember: CO.ember.color, darkOrb: CL.darkOrb.color, coal: CL.ember.orange.color })[look] ?? X.color;

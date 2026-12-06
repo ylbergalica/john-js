@@ -11,6 +11,7 @@ import { RAZOR_ART } from './sprites/enemies/razor.js';
 import { COLLAPSAR_ART } from './sprites/enemies/collapsar.js';
 import { carillonPortrait } from './sprites/enemies/carillon.js';
 import { roninPortrait } from './sprites/enemies/ronin.js';
+import { centipedePortrait } from './sprites/enemies/centipede.js';
 import { REVENANT_ART } from './sprites/enemies/revenant.js';
 import { SHIELD_ART } from './sprites/enemies/bulwark.js';
 import { TYRANT_ART } from './sprites/enemies/tyrant.js';
@@ -45,7 +46,7 @@ export async function loadAssets() {
   // White silhouettes swapped in while something flashes (replaces a per-object filter),
   // and tinted over an enemy as it winds up an attack. A prop's cracks never change its
   // outline, so one serves all its stages.
-  for (const name of ['goblin_idle', 'goblin_idle_void', 'striker_idle', 'striker_idle_void', 'seraph_idle', 'seraph_idle_void', 'mauler_idle', 'mauler_idle_void', 'star_maul', 'shade_idle', 'shade_idle_void', 'shade_blade', 'seer_idle', 'seer_idle_void', 'lemur_idle', 'lemur_idle_void', 'lemur_spade', 'lemur_spade_rim', 'boxer_idle', 'boxer_idle_void', 'boxer_fist', 'gunner_idle', 'gunner_idle_void', 'corsair_idle', 'corsair_idle_void', 'scimitar', 'weaver_idle', 'weaver_idle_void', 'nova_idle', 'nova_idle_void', 'bulwark_idle', 'bulwark_idle_void', 'bulwark_shield', 'jet_idle', 'jet_idle_void', 'comet_idle', 'comet_idle_void', 'razor_idle', 'razor_idle_void', 'razor_disc', 'razor_blades', 'tyrant_idle', 'tyrant_idle_void', 'tyrant_barrel', 'moray_idle', 'moray_idle_void', 'moray_fang', 'revenant_idle', 'revenant_idle_void', 'revenant_needle', 'collapsar_idle', 'collapsar_idle_void', 'collapsar_disc', 'collapsar_wisps', 'collapsar_strands', 'binary_idle', 'binary_idle_void', 'binary_twin_idle', 'binary_twin_idle_void', 'blight_idle', 'blight_idle_void', 'carillon_idle', 'carillon_idle_void', 'carillon_dome', 'carillon_side', 'carillon_side_void', 'ronin_idle', 'ronin_idle_void', 'ronin_katana', 'tail', 'hexFlat']) {
+  for (const name of ['goblin_idle', 'goblin_idle_void', 'striker_idle', 'striker_idle_void', 'seraph_idle', 'seraph_idle_void', 'mauler_idle', 'mauler_idle_void', 'star_maul', 'shade_idle', 'shade_idle_void', 'shade_blade', 'seer_idle', 'seer_idle_void', 'lemur_idle', 'lemur_idle_void', 'lemur_spade', 'lemur_spade_rim', 'boxer_idle', 'boxer_idle_void', 'boxer_fist', 'gunner_idle', 'gunner_idle_void', 'corsair_idle', 'corsair_idle_void', 'scimitar', 'weaver_idle', 'weaver_idle_void', 'nova_idle', 'nova_idle_void', 'bulwark_idle', 'bulwark_idle_void', 'bulwark_shield', 'jet_idle', 'jet_idle_void', 'comet_idle', 'comet_idle_void', 'razor_idle', 'razor_idle_void', 'razor_disc', 'razor_blades', 'tyrant_idle', 'tyrant_idle_void', 'tyrant_barrel', 'moray_idle', 'moray_idle_void', 'moray_fang', 'revenant_idle', 'revenant_idle_void', 'revenant_needle', 'collapsar_idle', 'collapsar_idle_void', 'collapsar_disc', 'collapsar_wisps', 'collapsar_strands', 'binary_idle', 'binary_idle_void', 'binary_twin_idle', 'binary_twin_idle_void', 'blight_idle', 'blight_idle_void', 'carillon_idle', 'carillon_idle_void', 'carillon_dome', 'carillon_side', 'carillon_side_void', 'ronin_idle', 'ronin_idle_void', 'ronin_katana', 'centipede_idle', 'centipede_idle_void', 'tail', 'hexFlat']) {
     tex[`${name}_white`] = toTexture(whiteSilhouette(tex[name].source.resource));
   }
   blightParts().forEach((_, i) => { tex[`blight_part_${i}_white`] = toTexture(whiteSilhouette(tex[`blight_part_${i}`].source.resource)); });
@@ -100,6 +101,7 @@ function enemyPortrait(visual, S = 128) {
   if (visual.rig === 'collapsar') return collapsarPortrait(c, ctx, visual, S);
   if (visual.rig === 'bell') { carillonPortrait(ctx, S, tex); return c; }
   if (visual.rig === 'katana') return roninPortrait(c, ctx, visual, S, tex);
+  if (visual.rig === 'centipede') return centipedePortrait(c, ctx, S);
   const layers = visual.kind === 'sprite' ? [visual.void, visual.outline] : ['hexFlat'];
   for (const name of layers) {
     const src = tex[name].source.resource;

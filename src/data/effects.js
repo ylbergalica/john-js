@@ -192,6 +192,12 @@ export const ATTACK_FX = {
     roninWhirl: { shape: 'none', lean: 0, squash: 0.06, swell: 0.05 }, // its katana twirled round it
     roninOni: { shape: 'focus', count: 8, at: 0, reach: 2.4, to: 0.5, lean: 0.1, squash: 0.08, swell: -0.05 }, // drawing in on itself, about to go
     roninRiposte: { shape: 'none', lean: 0, squash: 0, swell: 0 }, // no wind-up: it strikes from its parry
+    centipedeLunge: { shape: 'chevrons', count: 4, spacing: 0.5, size: 0.34, lean: 0, squash: 0, swell: 0 }, // its head rearing shows the rest
+    centipedeCoil: { shape: 'none', lean: 0, squash: 0, swell: 0 }, // its legs bristling all down it, then its spikes drawn back
+    centipedeShed: { shape: 'none', lean: 0, squash: 0, swell: 0 }, // its legs turning out at them
+    centipedeAmbush: { shape: 'none', lean: 0, squash: 0, swell: 0 }, // its head turning into the wall
+    centipedeWhip: { shape: 'none', lean: 0, squash: 0, swell: 0 }, // its antennae drawn back, burning
+    centipedeSpear: { shape: 'none', lean: 0, squash: 0, swell: 0 }, // its head rearing, its antennae drawn in
   },
   // The parry cue: an amber four-point star with a small white core in a soft halo, popping
   // in over the first `rise` of its `time`, then shrinking away as it turns `spin` radians,
@@ -1178,4 +1184,51 @@ export const RONIN = {
   // hold. The parry flash's colour: `tint`.
   clash: { grow: 1.7, tint: 0xffffff, pitch: 0.8, volume: 1.5, hold: 0.12, shake: { duration: 0.2, strength: 0.28, frequency: 28 } },
   deathSparks: { count: 24, speed: 8, lifetime: 0.55, size: 0.3, coneDeg: 180, color: 0xf8ffa0 },
+};
+
+// The Centipede (centipedeBody.js, drawn by centipedeRig.js): `segments` segments `spacing`
+// apart along the way its head has gone, each an elliptic ring `width` across (half of it:
+// its head's `head`, then from `base` swelling by `swell` over its first 1/`swellBy`, tapering
+// by `taper` from `taperFrom` of the way down to its tail) and `depth` × that deep. On the
+// floor it stands on its legs, its back up; nearing a wall it rolls onto it (`roll`: all the
+// way within `near` of its face, not at all past `far`), its back turned out, seen side on,
+// its legs hooked over the rim. Inside a wall it lies flat again (all the way `sink` in).
+// Lit from `light`: a near-black shell (`shell`: rgb base, the light it takes, `shine` its
+// gloss, `rim` the light round its edges), pale legs and feelers, star specks on its back
+// twinkling, a pulse running down its back. Rearing, its head lifts `rear` (its first
+// `neck` segments), showing `rearGrow` × as big per tile up; frozen on the floor, `lift`. In the wall it shows dim (`ghost`), only through the wall.
+export const CENTIPEDE = {
+  segments: 40, spacing: 0.5,
+  width: { head: 0.5, base: 0.4, swell: 0.24, swellBy: 3.2, taper: 0.18, taperFrom: 0.6 },
+  depth: 0.8,
+  roll: { near: 0.55, far: 1.55, sink: 0.6 },
+  facets: 16, overlap: 0.06,
+  light: [-0.35, -0.55, 0.76],
+  shell: { base: [4, 4, 8], hue: [5, 0, 7], diffuse: [8, 8, 12], shine: 60, gloss: [120, 128, 160], rim: [0.55, 0.6, 1], rimPower: 3, rimLight: 36 },
+  seam: { color: [150, 160, 200], alpha: [0.06, 0.14], width: 0.04 },
+  specks: { count: 4, color: 0xd7cdff, size: 0.028, alpha: [0.2, 0.5], twinkle: 2.3 },
+  pulse: { color: 0xaa8cff, alpha: 0.35, size: [0.045, 0.028], speed: 0.7, lag: 0.18, sharp: 14 },
+  legs: {
+    color: 0xcdd0e2, alpha: 0.55, under: 0.08, femur: [0.09, 0.068], tibia: [0.064, 0.016], fade: 0.35,
+    span: [1.05, 0.8], back: [0.3, 0.6], vary: 0.12, reach: 0.62, lift: 0.25, stride: 0.12, swing: 0.3,
+    wave: 0.72,
+  },
+  gait: 3.4, // leg phase per tile moved
+  // Held as a weapon (its antenna attacks), a feeler's `held`: `width` × as thick, `alpha` [root, tip].
+  feelers: { color: 0xcdd0e2, alpha: [0.6, 0.1], width: [0.064, 0.016], antenna: { length: 4.6, spread: 0.38, sway: 0.18 }, tail: { length: 3.6, spread: 0.2 }, wave: 0.04, held: { width: 1.5, alpha: [0.9, 0.55] } },
+  fangs: { color: 0x16141e, tip: 0xc8bed7, width: [0.17, 0.055], tipWidth: [0.055, 0.023], gape: 0.22, rest: 0.2 },
+  shadow: { alpha: 0.55, off: [0.6, 1], drop: 0.14, rise: 0.6, size: [1.3, 1.1] },
+  rear: 1.1, rearGrow: 0.22, neck: 6, lift: 0.6,
+  heat: 0xff3a5c, heatAlpha: 0.55, flash: 0.85,
+  ghost: 0.45,
+  deathSparks: { count: 5, speed: 4, lifetime: 0.45, size: 0.26, coneDeg: 180 }, deathEvery: 3,
+  curl: { time: 1.8, twitch: 0.5 },
+  // Behind an antenna an attack swings (its Whip, its Spear): a see-through smear, one flat fill,
+  // over where its outer part (from `inner` of the way along to its tip) went in the last
+  // `life` seconds, tapering to a point over its oldest `tail`.
+  smear: { color: 0xffe4ea, alpha: 0.32, life: 0.12, inner: 0.6, tail: 0.4 },
+  // A shed leg flying (LegLook): as thick as its legs (`legs`), burning as it was stiffened
+  // (`color`, `alpha`), its knee `knee` of the way along; its hip end `joint`; in a faint glow
+  // `halo.size` × as long and `halo.width` across.
+  thrown: { color: 0xf55877, alpha: 0.95, joint: 0x2a2436, knee: 0.45, halo: { color: 0xff3a5c, size: 1.3, width: 0.5, alpha: 0.3 } },
 };

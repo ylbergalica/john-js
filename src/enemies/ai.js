@@ -4,6 +4,8 @@
 // ability of its own is under way (enemy.passive, the Weaver's weave), the AI stands back.
 import { randRange, randSign, clamp, norm, dist, dirTo, clampLength, smoothDampAngle, pickWeighted, TAU } from '../engine/math.js';
 
+const SIGHT_EVERY = 0.2;
+
 export const AIState = { Idle: 'Idle', Reposition: 'Reposition', Chase: 'Chase', WindUp: 'WindUp', Attack: 'Attack', Recover: 'Recover', Dead: 'Dead' };
 
 export class EnemyAI {
@@ -25,6 +27,8 @@ export class EnemyAI {
     this.wanderTo = null; // where it is ambling to, out of the fight (cfg.wander)
     this.wanderUntil = 0; // when it gives up getting there
     this.wanderAt = 0; // when it sets off again
+    this.sight = true; // whether it saw the player when it last looked (seesPlayer)
+    this.sightUntil = 0;
   }
 
   get body() { return this.enemy.body; }
@@ -185,9 +189,9 @@ export class EnemyAI {
   // ── movement ─────────────────────────────────────────────────────
   moveChase(dt) {
     if (this.enemy.isActing) return;
-    this.turnToward(this.dirToPlayer(), dt);
     const stopping = this.hasAvailableAttack() ? this.engageRange : this.blockedSightDistance;
     const dir = this.pathDirection(stopping);
+    this.face(dir && !this.seesPlayer() ? dir : this.dirToPlayer(), dt); // the way it goes, round a wall
     if (dir) {
       const speed = this.cfg.moveSpeed * this.pace;
       this.steer(dir.x * speed, dir.y * speed);
@@ -195,11 +199,27 @@ export class EnemyAI {
   }
 
   // Circle the player at orbitRadius, drifting in or out toward it.
+  // With a wall between them, it can't circle them: it goes round by the way it'd chase them.
   moveOrbit(dt, speed, isIdle) {
     const d = this.distToPlayer();
     if (isIdle && this.shouldLoseAggro(d)) return;
-    this.turnToward(this.dirToPlayer(), dt);
+    const around = !this.seesPlayer() && this.pathDirection(0);
+    if (around) {
+      this.face(around, dt);
+      this.steer(around.x * speed * this.pace, around.y * speed * this.pace);
+      return;
+    }
+    this.face(this.dirToPlayer(), dt);
     this.strafe(speed);
+  }
+
+  // Whether no wall stands between it and the player (looked at every SIGHT_EVERY seconds).
+  seesPlayer() {
+    if (this.now < this.sightUntil) return this.sight;
+    const b = this.body.pos, p = this.player.body.pos, d = dist(b, p);
+    this.sightUntil = this.now + SIGHT_EVERY;
+    this.sight = d < 1e-3 || this.enemy.world.physics.rayLength(b.x, b.y, (p.x - b.x) / d, (p.y - b.y) / d, d, 0.2) >= d;
+    return this.sight;
   }
 
   // Steers round the player at `speed`, drifting in or out toward orbitRadius, without
@@ -236,14 +256,15 @@ export class EnemyAI {
       return;
     }
     const dir = dirTo(b.pos, this.wanderTo);
-    this.turnToward(dir, dt);
+    this.face(dir, dt);
     this.steer(dir.x * W.speed, dir.y * W.speed);
   }
 
-  // Direction toward the player along the flow field, or null inside `stopping` range.
+  // Direction toward the player along the flow field, or null inside `stopping` range of
+  // them with nothing in the way.
   pathDirection(stopping) {
     const p = this.player.body.pos, pos = this.body.pos;
-    if ((p.x - pos.x) ** 2 + (p.y - pos.y) ** 2 <= stopping * stopping) return null;
+    if ((p.x - pos.x) ** 2 + (p.y - pos.y) ** 2 <= stopping * stopping && this.seesPlayer()) return null;
     const cfg = this.cfg;
     const radius = this.isChaser ? Math.max(cfg.pathGoalSearchRadius, cfg.chaserPathGoalSearchRadius) : cfg.pathGoalSearchRadius;
     const field = this.enemy.world.navField(this.footprint, radius, cfg.pathRefreshInterval);
@@ -254,16 +275,21 @@ export class EnemyAI {
     return dir.x || dir.y ? dir : null;
   }
 
-  // Toward velocity (vx, vy), plus whatever keeps it beside its twin (a pair's Tether).
+  // Toward velocity (vx, vy), plus whatever keeps it beside its twin (a pair's Tether), the way
+  // its crawl goes (a Centipede's).
   steer(vx, vy) {
-    const t = this.enemy.tether;
+    const t = this.enemy.tether, c = this.enemy.crawler;
     if (t) ({ x: vx, y: vy } = t.steer(this.enemy, vx, vy));
+    if (c) ({ x: vx, y: vy } = c.steer(vx, vy)); // in fits, along walls
     const v = this.body.vel, k = this.cfg.movementResponsiveness;
     v.x += (vx - v.x) * k;
     v.y += (vy - v.y) * k;
   }
 
   setVelocity(v) { this.body.vel.x = v.x; this.body.vel.y = v.y; }
+
+  // Turns toward `dir` as it moves; a crawler's head turns the way it goes by itself (its crawl's).
+  face(dir, dt) { if (!this.enemy.crawler) this.turnToward(dir, dt); }
 
   // Eases toward `dir`, never faster than `maxTurnSpeed` (rad/s).
   turnToward(dir, dt) {

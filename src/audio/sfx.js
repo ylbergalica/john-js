@@ -145,6 +145,16 @@ function tinkles(v, n, { at = 0, spread = 0.4, vol = 0.05, lo = 2400, hi = 6000 
   }
 }
 
+// A bell struck at `freq` (its prime): its partials, the hum an octave down (beating a little
+// against itself), the prime, the minor third that makes a bell sound like one (`detune`
+// puts it off-key), the fifth, the octave and a few above, the low ones ringing longest, and
+// a clank of metal as it's struck. `dur`: how long its hum rings; `bright` scales the high ones.
+function bell(v, { freq, at = 0, dur = 2, vol = 0.2, bright = 1, detune = 1, out }) {
+  const partials = [[0.5, 0.9, 1], [0.502, 0.4, 0.9], [1, 0.8, 0.7], [1.19 * detune, 0.5, 0.45], [1.5, 0.3, 0.35], [2, 0.45, 0.3], [2.51, 0.22 * bright, 0.18], [3.01, 0.15 * bright, 0.12], [4.17, 0.1 * bright, 0.07]];
+  for (const [ratio, level, life] of partials) tone(v, { freq: freq * ratio, at, dur: dur * life, vol: vol * level, attack: 0.003, out });
+  noise(v, { freq: Math.min(9000, freq * 6), q: 2, at, dur: 0.05, vol: vol * 0.5 * bright, attack: 0.001, out });
+}
+
 // A soft clipper feeding the voice: what's sent in comes out thick and crunchy. `push` drives
 // it harder, `trim` brings the level back down.
 function grit(v, push, trim) {
@@ -858,6 +868,56 @@ const SOUNDS = {
   cometDeath(v) { // its head going out: a glassy ring breaking into a falling rush
     for (const [at, freq] of [[0, 2093], [0.02, 3136], [0.05, 1568]]) tone(v, { type: 'triangle', freq, to: freq * 0.55, at, dur: 0.32, vol: 0.06 });
     noise(v, { freq: 3200, to: 500, q: 0.6, dur: 0.6, vol: 0.2, attack: 0.004 });
+  },
+  // the Carillon, a great bell
+  carillonHum(v) { // hanging there: a low bell's hum swelling and dying away, beating slowly
+    for (const freq of [61.7, 62.2]) tone(v, { freq, dur: 2.6, vol: 0.09, attack: 0.7 });
+    tone(v, { freq: 123.5 * 1.19, dur: 2, vol: 0.018, attack: 0.8 });
+  },
+  carillonPeal(v) { // a peal thrown out: its rim swung through the air and a clear note rung (pitched per peal)
+    noise(v, { freq: 180, to: 760, q: 0.9, dur: 0.22, vol: 0.2, attack: 0.04 });
+    bell(v, { freq: 262, at: 0.02, dur: 1.6, vol: 0.17 });
+  },
+  carillonClang(v) { // parried: struck off-key, two clashing notes and a scrape of metal
+    bell(v, { freq: 233, dur: 1.5, vol: 0.2, detune: 1.06 });
+    bell(v, { freq: 247, at: 0.01, dur: 1.2, vol: 0.13, detune: 0.95 });
+    noise(v, { filter: 'highpass', freq: 2600, to: 5200, q: 0.8, dur: 0.22, vol: 0.14, attack: 0.002 });
+  },
+  carillonGather(v) { // rocking to toll: its yoke creaking and a swell rising under it
+    for (let i = 0; i < 3; i++) noise(v, { freq: 380 + i * 90, to: 520 + i * 120, q: 7, at: 0.12 + i * 0.32, dur: 0.22, vol: 0.06, attack: 0.08 });
+    tone(v, { freq: 52, to: 64, dur: 1.15, vol: 0.12, attack: 0.85 });
+  },
+  carillonToll(v) { // the toll: a great bell's note, a deep thump under it, ringing on
+    bell(v, { freq: 110, dur: 3.4, vol: 0.3 });
+    tone(v, { freq: 55, dur: 3.6, vol: 0.18, attack: 0.01 });
+    noise(v, { filter: 'lowpass', freq: 500, to: 60, dur: 0.35, vol: 0.32, attack: 0.002 });
+  },
+  carillonRise(v) { // heaving itself up: a rush of air climbing
+    noise(v, { freq: 150, to: 950, q: 0.8, dur: 0.6, vol: 0.24, attack: 0.25 });
+    tone(v, { type: 'triangle', freq: 70, to: 150, dur: 0.6, vol: 0.07, attack: 0.3 });
+  },
+  carillonLand(v) { // crashing down: a heavy slam and the bell ringing out muffled on the floor
+    tone(v, { freq: 95, to: 30, dur: 0.5, vol: 0.5, attack: 0.001, out: grit(v, 1.2, 0.45) });
+    noise(v, { filter: 'lowpass', freq: 900, to: 80, dur: 0.5, vol: 0.5, attack: 0.002 });
+    bell(v, { freq: 98, at: 0.01, dur: 2.2, vol: 0.26, out: dull(v, 900, 1) });
+  },
+  carillonEcho(v) { // humming its echoes: a shimmering chord swelling
+    for (const [freq, vol] of [[220, 0.06], [221.2, 0.05], [330, 0.03], [440 * 1.19, 0.015]]) tone(v, { freq, dur: 1.5, vol, attack: 0.45 });
+  },
+  carillonChime(v) { // an echo chiming: a small bright bell
+    bell(v, { freq: 784, dur: 1.3, vol: 0.11, bright: 1.2 });
+  },
+  carillonShatter(v) { // a toll's ring parried: a shard of it breaking off, tinkling
+    bell(v, { freq: 523, dur: 0.5, vol: 0.06, detune: 1.08 });
+    noise(v, { filter: 'highpass', freq: 3000, dur: 0.15, vol: 0.18, attack: 0.001 });
+    tinkles(v, 8, { spread: 0.25, vol: 0.06, lo: 2000, hi: 5000 });
+  },
+  carillonDying(v) { // cracking apart: its last long note, a throb under it, cracks quickening
+    bell(v, { freq: 130.8, dur: 4.5, vol: 0.28 });
+    tone(v, { freq: 65.4, to: 58, dur: 2.5, vol: 0.14, attack: 0.3, hold: 2.2 });
+    for (let i = 0, t = 0.2; t < 2.3; i++, t += Math.max(0.05, 0.4 - i * 0.04)) {
+      noise(v, { freq: 2200 + Math.random() * 1600, q: 3, at: t, dur: 0.03, vol: 0.06 + t * 0.03, attack: 0.001 });
+    }
   },
   // the Collapsar
   collapsarHum(v) { // its weight, always there: a deep beating hum, swelling and falling away

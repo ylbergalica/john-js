@@ -65,6 +65,7 @@ export const BASE_LEVEL_CONFIG = {
     { type: 'warden', weight: 1, fromFloor: 1, toFloor: 5 },
     { type: 'seraph', weight: 1, fromFloor: 1, toFloor: 5 },
     { type: 'blight', weight: 1, fromFloor: 6, toFloor: 10 },
+    { type: 'carillon', weight: 1, fromFloor: 6, toFloor: 10 },
   ],
 };
 

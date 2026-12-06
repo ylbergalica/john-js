@@ -28,13 +28,14 @@ import { MorayRig } from './morayRig.js';
 import { CometRig } from './cometRig.js';
 import { CollapsarRig } from './collapsarRig.js';
 import { RevenantRig } from './revenantRig.js';
+import { CarillonRig } from './carillonRig.js';
 import { StunMark } from './stunMark.js';
 import { AdrenalineOrb, ChaserCore } from '../game/pickups.js';
 import { devFlags } from '../game/devFlags.js';
 import { closestOnHurtbox } from '../game/hurtbox.js';
 import { DamageCause } from '../game/damage.js';
 
-const RIGS = { maul: MaulerRig, blades: ShadeRig, tail: LemurRig, fists: BoxerRig, scimitar: CorsairRig, alembic: BlightRig, legs: WeaverRig, nova: NovaRig, shield: BulwarkRig, jet: JetRig, binary: BinaryRig, razor: RazorRig, guns: TyrantRig, eel: MorayRig, comet: CometRig, collapsar: CollapsarRig, revenant: RevenantRig };
+const RIGS = { maul: MaulerRig, blades: ShadeRig, tail: LemurRig, fists: BoxerRig, scimitar: CorsairRig, alembic: BlightRig, legs: WeaverRig, nova: NovaRig, shield: BulwarkRig, jet: JetRig, binary: BinaryRig, razor: RazorRig, guns: TyrantRig, eel: MorayRig, comet: CometRig, collapsar: CollapsarRig, revenant: RevenantRig, bell: CarillonRig };
 
 export class Enemy extends Entity {
   // twin: the second of a pair (a type with a `pair`), wearing its type's `twin` look.
@@ -65,6 +66,7 @@ export class Enemy extends Entity {
     this.widowed = false; // its twin gone (a pair's, see Tether.widow)
     this.lair = null; // its life in the wall, which does its moving (a Moray's, WallLurkAbility)
     this.afterimage = null; // the ghost repeating its every move (a Revenant's, AfterimageAbility)
+    this.aloft = false; // up out of reach (a Carillon about to drop, DropAbility): nothing can hit it
     // A shield it holds up ahead (its type's `guard`, the Bulwark's): blows from within its
     // arc glance off, unless it's broken off its arm (until `brokenUntil`).
     const G = this.type.guard;
@@ -139,8 +141,9 @@ export class Enemy extends Entity {
     for (const a of this.abilities.values()) a.afterPhysics();
   }
 
-  // Whether it can't be aimed at just now (a Moray in the wall): whatever reaches it still hits it.
-  get untargetable() { return this.lair?.submerged ?? false; }
+  // Whether it can't be aimed at just now (a Moray in the wall, a Carillon aloft): whatever
+  // reaches a Moray still hits it, but nothing reaches a Carillon aloft (see takeDamage).
+  get untargetable() { return this.aloft || (this.lair?.submerged ?? false); }
 
   // Its hurtbox in the world, if it's that long (a Moray's whole body).
   hurtOutline() { return this.lair?.outline() ?? null; }
@@ -148,8 +151,12 @@ export class Enemy extends Entity {
   // Where a blow from `p` lands: the nearest point of its hurtbox.
   closestPoint(p) { return closestOnHurtbox(this, p); }
 
-  // Its outline (game/hurtbox.js): its type's, or with its shield broken off, its guard's.
-  get hurtbox() { return this.guard && !this.guardUp ? this.type.guard.hurtbox : this.type.hurtbox; }
+  // Its outline (game/hurtbox.js): one its rig gives it just now, its type's, or with its
+  // shield broken off, its guard's.
+  get hurtbox() {
+    if (this.rig?.hurtbox) return this.rig.hurtbox; // a shape its rig has it in just now (a Carillon toppled)
+    return this.guard && !this.guardUp ? this.type.guard.hurtbox : this.type.hurtbox;
+  }
 
   // Whether its shield is up: it has one, on its arm.
   get guardUp() { return !!this.guard && this.world.time >= this.guard.brokenUntil; }
@@ -185,7 +192,7 @@ export class Enemy extends Entity {
   // `cause`: what dealt the hit (a DamageCause or an aspect id). Whether it landed: not if
   // it's already dead, or its shield turned it (a parry's counter always gets through).
   takeDamage(damage, hitPoint = null, source = null, cause = null) {
-    if (this.dead || this.dying) return false;
+    if (this.dead || this.dying || this.aloft) return false;
     const p = this.world.livePlayer;
     source ??= p ? { ...p.body.pos } : { ...this.body.pos };
     hitPoint ??= { ...this.body.pos };
@@ -205,7 +212,7 @@ export class Enemy extends Entity {
   // Damage that isn't a hit (a burn eating away at it): no flinch, flash or sound, and no
   // enemyDamaged, so nothing that counts hits counts it. Only a kill is announced.
   sap(damage, cause = null) {
-    if (this.dead || this.dying || damage <= 0 || devFlags.noDamage) return;
+    if (this.dead || this.dying || this.aloft || damage <= 0 || devFlags.noDamage) return;
     this.health -= damage * this.world.damageDealtMultiplier;
     if (this.health <= 0) this.die(cause);
   }

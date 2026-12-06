@@ -30,6 +30,7 @@ import { cometPath, cometOutline, cometTail, cometWake } from './enemies/comet.j
 import { BINARY_ART, binaryPath, binaryOutline } from './enemies/binary.js';
 import { novaOutline, novaVoid } from './enemies/nova.js';
 import { blightOutline, blightVoid, blightPartSprites } from './enemies/blight.js';
+import { carillonOutline, carillonVoid, carillonDome, carillonMouth, carillonSide, carillonSideVoid } from './enemies/carillon.js';
 import { tail, dashGhost, orb, crescent, comet, core, hexFlat, hexPointed, exitPortal, hexFrame } from './player.js';
 import { anchorObject, anchorIcon } from './aspects/anchor.js';
 import { propSprites, angerSign, shard } from './props.js';
@@ -142,6 +143,12 @@ export function sprites() {
     blight_idle: blightOutline(),
     blight_idle_void: blightVoid(),
     ...blightPartSprites(),
+    carillon_idle: carillonOutline(),
+    carillon_idle_void: carillonVoid(),
+    carillon_dome: carillonDome(),
+    carillon_mouth: carillonMouth(),
+    carillon_side: carillonSide(),
+    carillon_side_void: carillonSideVoid(),
     tail: tail(),
     dash_ghost: dashGhost(),
     spark: spark(),

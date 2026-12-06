@@ -645,6 +645,60 @@ export const ABILITIES = {
     pool: { radius: 1.7, time: 5, damageMultiplier: 0.25 },
     parts: 'lob',
   },
+  // The Carillon's (CARILLON, carillonRig.js): its rig shows each one, tilting back to peal,
+  // rocking to toll, rising to drop and trembling as it hums. Its Peal and Toll flash their
+  // parry cue on it, at its rim (`cueAt`), the usual lead before each wave comes out, in red
+  // (`unstunned`); an echo flashes its own on the floor before it chimes. Parried, a wave or
+  // echo breaks and hurts the Carillon (a parry's damage, `damageMultiplier` of its own)
+  // without stunning it.
+  // Peal: tilted back through the wind-up, it swings through and back `peals` times,
+  // `pealGap` apart, each swing through throwing a wave of sound ahead of it, an arc `arcDeg`
+  // wide and `band` deep running out from `from` to `reach` at `speed`, each ringing its own
+  // note (`notes`, × pitch). Between them it turns after the player at up to `turnRate`.
+  // Parried, a wave breaks there (`breakDeg` wide).
+  CarillonPeal: {
+    type: 'peal', tell: 'peal', cooldown: 5, range: 7.5, windUpTime: 0.8, lockTime: 0.2, duration: 0, recoveryTime: 0.5,
+    damageMultiplier: 0.8, parryStunTime: 0, unstunned: true, cueAt: 1.15, ...clearPath({ x: 1, y: 1 }, 0.5),
+    peals: 3, pealGap: 0.55, arcDeg: 100, from: 1.2, reach: 9, speed: 9, band: 0.4, breakDeg: 34, turnRate: 2.5,
+    notes: [1, 1.26, 1.5],
+  },
+  // Toll: rocking harder and harder through the wind-up, it rings, and `waves` rings of sound
+  // run out across the floor from where it stood at `speed`, from `from` to `reach`, `waveGap`
+  // apart: each a band `band` deep with `gaps` in it `gapDeg` wide, evenly round, the first
+  // wave's `offsetDeg` round from the player one way or the other, each next turned `turnDeg`
+  // on. Walls don't stop them. Nothing shows where the gaps will be until it rings. Parried, a
+  // wave breaks there (`breakDeg` wide). Its toll is deeper the more it's been hurt
+  // (`deepen`, × pitch at no health left).
+  CarillonToll: {
+    type: 'toll', tell: 'toll', cooldown: 5, range: 8, windUpTime: 1, lockTime: 0, duration: 0, recoveryTime: 0.5,
+    damageMultiplier: 0.9, parryStunTime: 0, unstunned: true, cueAt: 1.15, requireClearAttackPath: false,
+    waves: 3, waveGap: 0.65, speed: 6.5, from: 1.2, reach: 9, band: 0.45, gaps: 2, gapDeg: 48, offsetDeg: 55, turnDeg: 90, breakDeg: 34,
+    deepen: 0.75,
+  },
+  // Drop: it rises out of reach over `riseTime`, its shadow following the player at up to
+  // `trackSpeed` until `lockTime` before it falls (over `fallTime`, ending as the wind-up
+  // does), and comes down there, crushing all within `radius` (ringed on the floor while it's
+  // up), then lies toppled on its side through its recovery, open. Aloft, nothing touches it
+  // and it passes over all but walls. Parried, it rings off-key and rocks, stunned. Landing, it
+  // rings: a whole `ring` of sound runs out from the crush's edge across the floor, no gaps in
+  // it, to `reach` at `speed` (`band` deep, `damageMultiplier` of its damage): parry it, which
+  // breaks it there (`breakDeg` wide) and hurts the Carillon, or dash through it.
+  CarillonDrop: {
+    type: 'bellDrop', tell: 'rise', cooldown: 7, range: 10, windUpTime: 2.3, lockTime: 0.75, duration: 0.2, recoveryTime: 2.2,
+    damageMultiplier: 1.4, parryStunTime: 2.2, requireClearAttackPath: false, cueAt: 0,
+    riseTime: 0.45, fallTime: 0.14, trackSpeed: 5.5, radius: 2.1, parryKnockback: 0,
+    shake: { duration: 0.3, strength: 0.4, frequency: 16 }, strikeSound: 'carillonLand',
+    ring: { reach: 9, speed: 7, band: 0.45, breakDeg: 34, damageMultiplier: 0.8 },
+  },
+  // Echo: it hums through the wind-up, then every `every` seconds (`count` in all) leaves an
+  // echo where the player stands, ringed `radius` round on the floor, which chimes `delay`
+  // after, hurting within its ring for `burnTime`, the chimes climbing a scale (`notes`, ×
+  // pitch). Parried, a chime is gone.
+  CarillonEcho: {
+    type: 'echo', tell: 'echo', cooldown: 6, range: 9, windUpTime: 0.7, lockTime: 0, duration: 2.75, recoveryTime: 0.7,
+    damageMultiplier: 0.7, parryStunTime: 0, requireClearAttackPath: false,
+    count: 6, every: 0.5, delay: 1, radius: 2.1, burnTime: 0.14, notes: [1, 1.122, 1.26, 1.335, 1.498, 1.682],
+  },
   WardenDash: {
     type: 'dash', tell: 'charge', cooldown: 3, range: 7, windUpTime: 1, duration: 1, recoveryTime: 0.5,
     damageMultiplier: 1, parryStunTime: 1, ...clearPath({ x: 1.25, y: 1.25 }, 0.35),

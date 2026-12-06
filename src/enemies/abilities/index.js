@@ -21,6 +21,7 @@ import { WallLurkAbility, MorayBiteAbility, MorayLeapAbility, MoraySpitAbility }
 import { WakeAbility, CometStreakAbility, CometNooseAbility, CometSlingAbility } from './comet.js';
 import { InhaleAbility, WellAbility, EjectaAbility } from './collapsar.js';
 import { AfterimageAbility, RevenantThrustAbility, RevenantCrossAbility, RevenantRecallAbility } from './revenant.js';
+import { PealAbility, TollAbility, DropAbility, EchoAbility } from './carillon.js';
 
 const TYPES = {
   dash: DashAbility, ram: RamAbility, laser: LaserAbility, punch: PunchAbility, swing: SwingAbility, slashes: SlashesAbility, smash: SmashAbility, groundPound: GroundPoundAbility,
@@ -32,6 +33,7 @@ const TYPES = {
   cometWake: WakeAbility, cometStreak: CometStreakAbility, cometNoose: CometNooseAbility, cometSling: CometSlingAbility,
   inhale: InhaleAbility, well: WellAbility, ejecta: EjectaAbility,
   afterimage: AfterimageAbility, revenantThrust: RevenantThrustAbility, revenantCross: RevenantCrossAbility, revenantRecall: RevenantRecallAbility,
+  peal: PealAbility, toll: TollAbility, bellDrop: DropAbility, echo: EchoAbility,
 };
 
 export function createAbility(enemy, data) {

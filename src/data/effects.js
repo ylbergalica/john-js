@@ -152,6 +152,10 @@ export const ATTACK_FX = {
     barrage: { shape: 'arc', arcDeg: 60, lines: 2, reach: 0.6, to: 1.2, lean: 0.14, squash: 0.1, swell: 0.06 }, // bracing for the kick
     scimitar: { shape: 'none', lean: 0.1, squash: 0, swell: 0.04, twist: 18 }, // its blade shows the side
     rush: { shape: 'chevrons', count: 4, spacing: 0.4, size: 0.32, lean: 0.3, squash: 0.16, swell: 0.03 },
+    peal: { shape: 'none', lean: 0, squash: 0, swell: 0.04 }, // its rig tilts it back
+    toll: { shape: 'none', lean: 0, squash: 0, swell: 0.05 }, // its rig rocks it
+    rise: { shape: 'none', lean: 0, squash: 0, swell: 0 }, // its rig lifts it; its shadow and ring show where it falls
+    echo: { shape: 'ring', reach: 0.9, to: 1.25, lean: 0, squash: 0, swell: 0.04 }, // humming all round
     gape: { shape: 'none', lean: 0, squash: 0, swell: 0.06 }, // its irises show the toxin forming
     loose: { shape: 'none', lean: 0, squash: 0, swell: 0.08 }, // its canisters strain out
     spew: { shape: 'ring', reach: 0.5, to: 1.05, lean: 0, squash: 0, swell: 0.14 }, // building pressure, about to spew all round
@@ -1052,4 +1056,56 @@ export const COLLAPSAR = {
     shove: { radius: 6, speed: 9, stagger: 0.3, playerTime: 0.35 },
     hold: 0.05,
   },
+};
+
+// The Carillon, a great bell (carillonRig.js; its rings and echoes, src/enemies/carillon.js).
+// World units and seconds. Its pieces as drawn (sprites/enemies/carillon.js, CARILLON_ART):
+// the lip and its engraved band (its outline), the dome over it (shoulder and crown), the
+// dark mouth under the dome, and the star it rings with.
+export const CARILLON = {
+  gold: 0xffc45c, pale: 0xfff4d6, deep: 0xc77a2a, hot: 0xffffff,
+  cueScale: 1.4, // its echoes' own parry cues, × the usual size
+  // Tilted by `tilt` (-1 back … 1 toward its facing): the lip slides `lip` that way and
+  // narrows by `squash`, the dome slides `dome` the other way, shrinking `domeShrink`, and the
+  // mouth opens between them (fully by |tilt| 1 / `mouthShow`), its star `clapper` out.
+  // Tilts ease toward where they're going over `ease` seconds. Winding up, its dome warms
+  // `warm` as much as its lip.
+  tilt: { lip: 0.22, squash: 0.13, dome: 0.36, domeShrink: 0.07, mouth: 0.3, clapper: 0.66, mouthShow: 0.55, ease: 0.04, warm: 0.55 },
+  sway: { amount: 0.1, rate: 0.23 }, // idle, its slow sway (tilts a second)
+  // Moving, it swings on its yoke like a hanging bell: its lip lags behind as it sets off (`drag`
+  // × its speed) and swings on past as it stops, a pendulum `freq` times a second, damped by
+  // `damping` (of critical), never past `max`.
+  pendulum: { drag: 0.12, freq: 0.8, damping: 0.3, max: 0.8 },
+  // Peal: tilted `back` through the wind-up, it whips through to `through` over `whip` with each
+  // wave, swinging back between; after the last it rocks `wobble` times a second, dying down
+  // (`damp`), still by `settle`.
+  swing: { back: -0.75, through: 1, whip: 0.09, wobble: 1.5, damp: 3.2, settle: 1.1 },
+  pealSparks: { count: 14, speed: 7, lifetime: 0.3, size: 0.28, coneDeg: 40, color: 0xfff4d6 },
+  rock: { amount: [0.1, 0.65], rate: [1.2, 3] }, // tolling: rocking harder and faster through the wind-up
+  stun: { amount: 0.6, rate: 2.4, decay: 1.5 }, // stunned: rocking off-key, dying down
+  hum: { tremble: 0.012, rate: 38, every: 3.4, reach: 9 }, // humming (Echo); its idle hum near the player
+  // Aloft (Drop): over its rise, grown `scale` and drawn `lift` up the screen off its shadow
+  // (bobbing `bob`), over the player and a little see-through; its shadow on the floor, `alpha`
+  // dark, and the crush's edge ringed round it in `ring`, white-hot (`hot`) once its aim has
+  // locked, pulsing faster as it falls.
+  aloft: { scale: 1.2, alpha: 0.85, lift: 1.5, bob: 0.08, bobRate: 1.2 },
+  shadow: { alpha: 0.5, color: 0x0a0604, ring: 0xffb347, hot: 0xfff4e0, width: 0.1, pulse: [2, 10], fill: 0.16 },
+  // Toppled: rolled onto its side, rocking `roll` radians to rest at `rollRate`, damped by
+  // `rollDecay`; righting itself over its recovery's last `rise` seconds. Meanwhile it's struck
+  // where its profile lies (`hull`: [x, y] from its head round to its lip, its mouth toward +x,
+  // mirrored across).
+  topple: { roll: 0.22, rollRate: 7, rollDecay: 3.5, rise: 0.3, hull: [[-1.05, -0.4], [-0.6, -0.62], [1.07, -1.08]] },
+  landDust: { count: 46, speed: 9, lifetime: 0.5, size: 0.42, coneDeg: 180, color: 0xffc45c },
+  ringSparks: { count: 30, speed: 7, lifetime: 0.45, size: 0.32, coneDeg: 180, color: 0xfff4d6 },
+  clang: { count: 22, speed: 8, lifetime: 0.35, size: 0.3, coneDeg: 180, color: 0xffc45c }, // parried, ringing off-key
+  // A wave (Toll, Peal): a band of `color` with a bright core and a soft halo `halo` × its
+  // depth, fading out over the last `fade` of its run.
+  wave: { color: 0xffc45c, core: 0xfff4d6, alpha: 0.85, coreWidth: 0.07, halo: 2.2, haloAlpha: 0.22, fade: 0.25 },
+  shatter: { count: 12, speed: 5, lifetime: 0.35, size: 0.26, coneDeg: 70, color: 0xfff4d6 }, // a wave parried, breaking
+  // An echo: its ring and a fill swelling to meet it as it nears its chime (pulsing from
+  // `pulse` [0] to [1] Hz), then the chime: the ring bursting out to `burst` × its radius.
+  echo: { color: 0xffc45c, bright: 0xfff4d6, line: 0.06, ringAlpha: 0.8, fillAlpha: 0.22, pulse: [2, 9], burst: 1.8, burstTime: 0.3, fadeIn: 0.12,
+    sparks: { count: 18, speed: 6, lifetime: 0.32, size: 0.28, coneDeg: 180, color: 0xffc45c } },
+  // Dying: cracks spreading over it, `cracks` of them, and its last note.
+  cracks: { count: 7, color: 0xfff4d6, width: 0.045, alpha: 0.9 },
 };

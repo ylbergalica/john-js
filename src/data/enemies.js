@@ -364,6 +364,29 @@ export const ENEMY_TYPES = {
         { ability: 'BlightGlobs', weight: 0.25 },
       ] },
   },
+  // The Carillon: a great bell cast from fallen star-iron, hanging in the air, seen from above
+  // as rings: its lip, an engraved band, its shoulder and the crown it hangs from (`rig`, see
+  // carillonRig.js, which tilts it to show its mouth and the star it rings with, lifts it and
+  // lays it on its side, swaying as it goes). Slow and in rhythm, every attack a bell's: it
+  // peals waves of sound at the player, three notes, tolls rings of sound across the floor
+  // with gaps to walk through, rises and drops where they stand, lying toppled after, and
+  // hums echoes that chime where they stood.
+  carillon: {
+    name: 'Carillon', maxHealth: 1000, damage: 7, radius: 1.05, mass: 120, linearDamping: 1,
+    knockbackResistance: 0, knockbackMovementPause: 0.12,
+    minAdrenalineDrops: 3, maxAdrenalineDrops: 5, isChaser: true, flashDuration: 0.14, particleOffset: 0.1, hitColor: 0xffc45c, sfxPitch: 0.8,
+    navFootprint: 3,
+    visual: { kind: 'sprite', outline: 'carillon_idle', void: 'carillon_idle_void', size: 3, sparkleCount: 26, rig: 'bell' },
+    dying: { time: 2.4, sound: 'carillonDying' },
+    ai: { ...AI_DEFAULTS, aggroRange: 12, orbitRadius: 5, attackEngageRange: 5.5, moveSpeed: 3, orbitSpeed: 1.8, repositionSpeed: 1.8,
+      maxTurnSpeed: 2.6, turnSmoothTime: 0.2, decisionDelayRange: { x: 0.35, y: 0.75 }, repositionDurationRange: { x: 0.3, y: 0.9 }, recoverDuration: 0.3,
+      attacks: [
+        { ability: 'CarillonPeal', weight: 0.25 },
+        { ability: 'CarillonToll', weight: 0.3 },
+        { ability: 'CarillonDrop', weight: 0.2 },
+        { ability: 'CarillonEcho', weight: 0.25 },
+      ] },
+  },
 };
 
 // Guardians lose patience as a floor drags on (src/game/guardianRage.js). A floor's fill

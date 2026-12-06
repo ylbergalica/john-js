@@ -22,6 +22,7 @@ import { WakeAbility, CometStreakAbility, CometNooseAbility, CometSlingAbility }
 import { InhaleAbility, WellAbility, EjectaAbility } from './collapsar.js';
 import { AfterimageAbility, RevenantThrustAbility, RevenantCrossAbility, RevenantRecallAbility } from './revenant.js';
 import { PealAbility, TollAbility, DropAbility, EchoAbility } from './carillon.js';
+import { RoninIaiAbility, RoninStepAbility, RoninWhirlAbility, RoninOniAbility, RoninRiposteAbility } from './ronin.js';
 
 const TYPES = {
   dash: DashAbility, ram: RamAbility, laser: LaserAbility, punch: PunchAbility, swing: SwingAbility, slashes: SlashesAbility, smash: SmashAbility, groundPound: GroundPoundAbility,
@@ -34,6 +35,7 @@ const TYPES = {
   inhale: InhaleAbility, well: WellAbility, ejecta: EjectaAbility,
   afterimage: AfterimageAbility, revenantThrust: RevenantThrustAbility, revenantCross: RevenantCrossAbility, revenantRecall: RevenantRecallAbility,
   peal: PealAbility, toll: TollAbility, bellDrop: DropAbility, echo: EchoAbility,
+  roninIai: RoninIaiAbility, roninStep: RoninStepAbility, roninWhirl: RoninWhirlAbility, roninOni: RoninOniAbility, roninRiposte: RoninRiposteAbility,
 };
 
 export function createAbility(enemy, data) {

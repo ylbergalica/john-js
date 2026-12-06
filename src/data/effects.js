@@ -187,6 +187,11 @@ export const ATTACK_FX = {
     lob: { shape: 'none', lean: 0.16, squash: 0.06, swell: 0.05 }, // rearing back, its orb showing
     flare: { shape: 'ring', reach: 0.8, to: 2.5, lean: 0, squash: 0, swell: 0.06 }, // its disc swelling, the shots forming round it
     zigzag: { shape: 'zigzag', count: 4, start: 2.1, step: 1.8, turnDeg: 76, lean: 0.14, squash: 0.08, swell: 0.04, stretchIn: 0.04 }, // the way it will go, straight ahead of it first (RazorZigzag: 2 × offDeg)
+    roninIai: { shape: 'none', lean: 0.12, squash: 0.04, swell: 0.03 }, // its katana drawn back to one side
+    roninStep: { shape: 'none', lean: 0.24, squash: 0.12, swell: 0 }, // its katana levelled at them, crouching
+    roninWhirl: { shape: 'none', lean: 0, squash: 0.06, swell: 0.05 }, // its katana twirled round it
+    roninOni: { shape: 'focus', count: 8, at: 0, reach: 2.4, to: 0.5, lean: 0.1, squash: 0.08, swell: -0.05 }, // drawing in on itself, about to go
+    roninRiposte: { shape: 'none', lean: 0, squash: 0, swell: 0 }, // no wind-up: it strikes from its parry
   },
   // The parry cue: an amber four-point star with a small white core in a soft halo, popping
   // in over the first `rise` of its `time`, then shrinking away as it turns `spin` radians,
@@ -1108,4 +1113,69 @@ export const CARILLON = {
     sparks: { count: 18, speed: 6, lifetime: 0.32, size: 0.28, coneDeg: 180, color: 0xffc45c } },
   // Dying: cracks spreading over it, `cracks` of them, and its last note.
   cracks: { count: 7, color: 0xfff4d6, width: 0.045, alpha: 0.9 },
+};
+
+// The Ronin, a star-iron swordsman (roninRig.js; its thrown slashes, src/enemies/ronin.js).
+// World units, seconds and degrees.
+// Its katana floats off its body, as if held, never touching it. A pose places the blade's
+// root at x, y in the Ronin's frame (+x ahead) with the blade pointing `rot` off ahead, given
+// for the blade on its right (+y) and mirrored for its left. At rest it hangs at its left hip,
+// point back and out, as if sheathed, swaying `sway` with its stride (`stride` radians a unit
+// walked) and bobbing `hover`; it eases toward a pose over `ease` seconds (`windup` into a
+// ready pose). Each attack draws it into a stance of its own before it cuts.
+// A cut (`cut`, or a big one, `bigCut`) carries the root round a circle `r` out from `phi[0]`
+// to `phi[1]` as the blade turns from `rot[0]` to `rot[1]`, from the side it was drawn back on
+// across its front to the other, all but instantly. A whirl carries it round `whirl.r` out,
+// the blade pointing straight out (lagging `lag`). Whatever it cuts with reaches from `inner`
+// of the blade out to its point (and a big cut's `aura` past it, the smear showing as far).
+// Its smears: one flat fill of see-through white (`alpha`) over where the blade swept, the
+// tail tapering to a point and, once the cut's done, the head too, fading over `life`.
+export const RONIN = {
+  katana: { len: 1.6, cue: 0.8 },
+  ease: { windup: 0.05, rest: 0.12, guard: 0.02 }, sway: 6, stride: 1.5, hover: { amount: 0.04, freq: 0.6 }, stunWobble: { deg: 7, freq: 2.2 },
+  poses: {
+    idle: { x: 0.25, y: -0.98, rot: -166 }, // at its left hip, point back and out
+    aim: { x: 0.8, y: 0.85, rot: -8 }, // Step: levelled ahead at its right, point at them
+    draw: { x: -1.1, y: 0, rot: 180 }, // Oni giri: laid straight back along its back
+    guard: { x: 0.85, y: 0.3, rot: -88 }, // held up across its front, turning a blow
+    stunned: { x: -0.4, y: 1.2, rot: 118 }, // knocked loose, hanging out to the side
+  },
+  cut: { r: 1.15, phi: [80, -75], rot: [125, -120] },
+  bigCut: { r: 1.2, phi: [105, -100], rot: [150, -150] },
+  whirl: { r: 1.2, lag: 6 },
+  inner: 0,
+  smear: { color: 0xffffff, alpha: 0.5, life: 0.22, samples: 32, tail: 0.3 },
+  // Its thrown slashes: the same see-through white crescents, one flat fill, fading in over
+  // `fadeIn` and out over the last `fade` of their run; broken (parried, or into a wall), they
+  // burst into `shatter`.
+  slash: { color: 0xffffff, alpha: 0.55, fadeIn: 0.03, fade: 0.3, segments: 14,
+    shatter: { count: 14, speed: 6, lifetime: 0.32, size: 0.26, coneDeg: 80, color: 0xffffff } },
+  // Step: dust kicked up behind it as it goes.
+  step: { dust: { count: 10, speed: 4, lifetime: 0.3, size: 0.3, coneDeg: 60, color: 0xf8ffa0 } },
+  // Oni giri, the line it cut through, over `time`: a great slash along it (`slash`: `width`
+  // across at its middle, `over` past either end, fading over `fade`), a white-hot line down
+  // its middle (`core` wide, gone over `coreFade`), `lines` streaks peeling off it to either
+  // side (`spread` out at most, `length` × the line, `width` wide) and mist rising off it
+  // (`mist`: `count` puffs, `size` growing to `grow`, over `time`); a flash of light along
+  // it (`flash`: `width` across, `time`), a flare at either end (`flare`) and a shake.
+  oni: {
+    time: 0.6, color: 0xffffff, neon: 0xeaff1a,
+    slash: { width: 0.75, over: 0.7, alpha: 0.85, fade: 0.4 },
+    core: 0.09, coreFade: 0.22,
+    lines: { count: 18, spread: 1.6, length: [0.12, 0.35], width: 0.04, alpha: 0.8 },
+    mist: { count: 12, size: 0.9, grow: 2.4, time: 0.7, alpha: 0.35, color: 0xd8dceb },
+    flash: { width: 3.2, time: 0.3, alpha: 0.9 },
+    flare: { flash: 3, ring: 2, time: 0.3, sparks: { count: 14, speed: 8, lifetime: 0.3, size: 0.26, coneDeg: 180 } },
+    shake: { duration: 0.32, strength: 0.48, frequency: 24 }, hold: 0.1,
+    // Its impact frame, the instant it cuts: the whole screen white with the cut in black for
+    // `white` seconds (real time, through the hold), then black with it in white for `black`,
+    // the cut `widen` times as wide; each field `alpha` opaque.
+    impact: { white: 0.05, black: 0.05, widen: 1.25, alpha: [0.94, 0.86] },
+    vanish: { count: 18, speed: 5, lifetime: 0.35, size: 0.3, coneDeg: 180, color: 0xf8ffa0 }, // a puff where it went
+  },
+  // Its riposte: a parry like the player's, grown `grow` times (its flash, sparks and a
+  // second flash and nova behind), the parry's sound `pitch` and `volume`, a shake and a
+  // hold. The parry flash's colour: `tint`.
+  clash: { grow: 1.7, tint: 0xffffff, pitch: 0.8, volume: 1.5, hold: 0.12, shake: { duration: 0.2, strength: 0.28, frequency: 28 } },
+  deathSparks: { count: 24, speed: 8, lifetime: 0.55, size: 0.3, coneDeg: 180, color: 0xf8ffa0 },
 };

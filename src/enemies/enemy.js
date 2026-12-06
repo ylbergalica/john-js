@@ -29,13 +29,14 @@ import { CometRig } from './cometRig.js';
 import { CollapsarRig } from './collapsarRig.js';
 import { RevenantRig } from './revenantRig.js';
 import { CarillonRig } from './carillonRig.js';
+import { KatanaRig } from './roninRig.js';
 import { StunMark } from './stunMark.js';
 import { AdrenalineOrb, ChaserCore } from '../game/pickups.js';
 import { devFlags } from '../game/devFlags.js';
 import { closestOnHurtbox } from '../game/hurtbox.js';
 import { DamageCause } from '../game/damage.js';
 
-const RIGS = { maul: MaulerRig, blades: ShadeRig, tail: LemurRig, fists: BoxerRig, scimitar: CorsairRig, alembic: BlightRig, legs: WeaverRig, nova: NovaRig, shield: BulwarkRig, jet: JetRig, binary: BinaryRig, razor: RazorRig, guns: TyrantRig, eel: MorayRig, comet: CometRig, collapsar: CollapsarRig, revenant: RevenantRig, bell: CarillonRig };
+const RIGS = { maul: MaulerRig, blades: ShadeRig, tail: LemurRig, fists: BoxerRig, scimitar: CorsairRig, alembic: BlightRig, legs: WeaverRig, nova: NovaRig, shield: BulwarkRig, jet: JetRig, binary: BinaryRig, razor: RazorRig, guns: TyrantRig, eel: MorayRig, comet: CometRig, collapsar: CollapsarRig, revenant: RevenantRig, bell: CarillonRig, katana: KatanaRig };
 
 export class Enemy extends Entity {
   // twin: the second of a pair (a type with a `pair`), wearing its type's `twin` look.
@@ -177,6 +178,12 @@ export class Enemy extends Entity {
     this.world.sound('guardBreak', this.body.pos, { pitch: this.type.sfxPitch });
   }
 
+  // Whether one of its abilities turns a blow from `source` landing at `hitPoint` (its `deflect`).
+  deflects(hitPoint, source) {
+    for (const a of this.abilities.values()) if (a.deflect?.(hitPoint, source)) return true;
+    return false;
+  }
+
   // A blow from `source` turned by its shield at `hitPoint`: sparks fly back off it toward
   // the blow, with a flare of light and a ping (SHIELD.glance).
   glance(hitPoint, source) {
@@ -196,6 +203,8 @@ export class Enemy extends Entity {
     const p = this.world.livePlayer;
     source ??= p ? { ...p.body.pos } : { ...this.body.pos };
     hitPoint ??= { ...this.body.pos };
+    // Turned aside on its own blade (a Ronin's riposte): nothing lands. Only the sword's blows.
+    if (damage > 0 && cause === DamageCause.Attack && this.deflects(hitPoint, source)) return false;
     if (damage > 0 && cause !== DamageCause.Parry && this.guards(source)) {
       this.glance(hitPoint, source);
       return false;

@@ -919,6 +919,58 @@ const SOUNDS = {
       noise(v, { freq: 2200 + Math.random() * 1600, q: 3, at: t, dur: 0.03, vol: 0.06 + t * 0.03, attack: 0.001 });
     }
   },
+  // the Ronin
+  roninSlash(v) { // a cut: a sword's swish, air torn open and closing again
+    noise(v, { freq: 650, to: 3400, q: 1.4, dur: 0.2, vol: 0.4, attack: 0.05 });
+    noise(v, { filter: 'highpass', freq: 2600, to: 6500, q: 0.7, dur: 0.13, vol: 0.13, attack: 0.04 });
+    noise(v, { filter: 'lowpass', freq: 900, to: 260, at: 0.03, dur: 0.16, vol: 0.12, attack: 0.02 });
+  },
+  roninBigSlash(v) { // a big cut: a heavier, longer swish with a deep rush of air under it
+    noise(v, { freq: 320, to: 2600, q: 1.1, dur: 0.32, vol: 0.44, attack: 0.07 });
+    noise(v, { filter: 'highpass', freq: 1800, to: 5400, q: 0.7, dur: 0.24, vol: 0.16, attack: 0.06 });
+    noise(v, { filter: 'lowpass', freq: 600, to: 140, at: 0.04, dur: 0.3, vol: 0.2, attack: 0.03 });
+    tone(v, { freq: 90, to: 45, at: 0.04, dur: 0.24, vol: 0.14 });
+  },
+  roninWhirl(v) { // whirled round: a long sweep of air rising and falling
+    noise(v, { freq: 500, to: 2600, q: 1, dur: 0.26, vol: 0.28, attack: 0.05 });
+    noise(v, { filter: 'highpass', freq: 2000, to: 4000, q: 0.7, dur: 0.22, vol: 0.14, attack: 0.04 });
+  },
+  roninWave(v) { // a flying slash thrown: a swish tearing away ahead
+    noise(v, { freq: 2600, to: 650, q: 1.5, dur: 0.38, vol: 0.24, attack: 0.03 });
+    noise(v, { filter: 'highpass', freq: 3200, to: 1600, q: 0.7, dur: 0.24, vol: 0.08, attack: 0.02 });
+  },
+  roninStep(v) { // stepping in: a quick hard rush of air and a scuff
+    noise(v, { freq: 300, to: 1400, q: 1, dur: 0.16, vol: 0.28, attack: 0.01 });
+    noise(v, { filter: 'lowpass', freq: 500, to: 120, dur: 0.12, vol: 0.18 });
+  },
+  roninCleave(v) { // a Step's follow-through slash thrown: a quick, thin swish (pitched per throw)
+    noise(v, { freq: 900, to: 3800, q: 1.5, dur: 0.16, vol: 0.3, attack: 0.035 });
+    noise(v, { filter: 'highpass', freq: 3200, to: 7000, q: 0.8, dur: 0.11, vol: 0.12, attack: 0.03 });
+  },
+  roninShatter(v) { // a thrown slash parried: it breaks, a bright crack and its light tinkling away
+    noise(v, { freq: 4000, q: 1.5, dur: 0.08, vol: 0.2, attack: 0.002 });
+    tinkles(v, 6, { spread: 0.25, vol: 0.04 });
+  },
+  roninVanish(v) { // gone: air snapping shut where it stood
+    noise(v, { freq: 2400, to: 500, q: 1.2, dur: 0.14, vol: 0.26, attack: 0.004 });
+    tone(v, { freq: 1200, to: 400, dur: 0.12, vol: 0.04 });
+  },
+  roninRend(v) { // Oni giri's cut through: a tearing rush and the floor rumbling under it
+    noise(v, { freq: 3200, to: 380, q: 0.9, dur: 0.32, vol: 0.34, attack: 0.004 });
+    noise(v, { filter: 'lowpass', freq: 420, to: 70, dur: 0.75, vol: 0.4, attack: 0.008 });
+    tone(v, { freq: 72, to: 30, dur: 0.6, vol: 0.34, attack: 0.003, out: grit(v, 1.6, 0.5) });
+    const muffled = dull(v, 260, 2);
+    for (const freq of [44, 45.5]) tone(v, { type: 'sawtooth', freq, to: freq * 0.6, dur: 0.85, vol: 0.12, attack: 0.01, out: muffled });
+  },
+  roninAppear(v) { // and there: a crack of air
+    noise(v, { freq: 600, to: 3000, q: 1, dur: 0.1, vol: 0.3, attack: 0.003 });
+    tone(v, { type: 'triangle', freq: 220, to: 110, dur: 0.12, vol: 0.12 });
+  },
+  roninDying(v) { // its blade ringing out long as it goes, a breath let out under it
+    tone(v, { type: 'triangle', freq: 1320, to: 1300, dur: 2, vol: 0.07, attack: 0.01 });
+    tone(v, { freq: 1980, to: 1960, dur: 1.6, vol: 0.04, attack: 0.01 });
+    noise(v, { freq: 700, to: 300, q: 0.8, dur: 1.8, vol: 0.12, attack: 0.3 });
+  },
   // the Collapsar
   collapsarHum(v) { // its weight, always there: a deep beating hum, swelling and falling away
     for (const freq of [41, 41.7]) tone(v, { freq, dur: 2.9, vol: 0.13, attack: 0.9 });

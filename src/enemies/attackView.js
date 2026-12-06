@@ -261,7 +261,7 @@ export class EnemyAttackFx {
       this.sparkedCueAt = cued.cueAt;
       for (const cue of this.cues) cue.sparked = false;
     }
-    const scale = Math.sqrt(this.radius / 0.5), look = cued?.data.unstunned ? C.unstunned : C;
+    const scale = Math.sqrt(this.radius / 0.5), look = (cued?.cueUnstunned ?? cued?.data.unstunned) ? C.unstunned : C; // an ability can say per cue
     this.cues.forEach((cue, i) => cue.render(points[i] ?? null, k, scale, look));
   }
 

@@ -139,7 +139,10 @@ export class EnemyAI {
       this.scheduleNextDecision();
       return;
     }
-    const { ability } = pickWeighted(usable);
+    // `repeatWeight` (if any) scales the weight of the attack it used last: less likely again.
+    const r = this.cfg.repeatWeight, pool = r === undefined ? usable : usable.map((a) => (a.ability === this.lastAttack ? { ...a, weight: a.weight * r } : a));
+    const { ability } = pickWeighted(pool);
+    this.lastAttack = ability;
     this.activeAbility = ability;
     this.changeState(ability.data.windUpTime > 0 ? AIState.WindUp : AIState.Attack);
     ability.forceExecute();

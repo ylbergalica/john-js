@@ -387,6 +387,30 @@ export const ENEMY_TYPES = {
         { ability: 'CarillonEcho', weight: 0.25 },
       ] },
   },
+  // The Ronin: a samurai of star-iron in dark armour trimmed in gold, a crest of golden horns on
+  // its helmet, its katana floating at its hip as if sheathed (`rig`, see roninRig.js). Quick
+  // and exact: it steps in cutting, throwing slashes that fly on; steps across the floor to
+  // just where the player stands, its cut falling on them three times more after it's gone;
+  // whirls its blade round itself when they get round it; vanishes and reappears behind them;
+  // and now and then turns their blow on its blade and answers with one of its own.
+  ronin: {
+    name: 'Ronin', maxHealth: 1800, damage: 7, radius: 0.72, mass: 100, linearDamping: 1,
+    knockbackResistance: 0, knockbackMovementPause: 0.1,
+    minAdrenalineDrops: 3, maxAdrenalineDrops: 5, isChaser: true, flashDuration: 0.12, particleOffset: 0.08, hitColor: 0xeaff1a, sfxPitch: 1,
+    navFootprint: 2,
+    visual: { kind: 'sprite', outline: 'ronin_idle', void: 'ronin_idle_void', size: 2.4, sparkleCount: 0, rig: 'katana' },
+    dying: { time: 2, sound: 'roninDying' },
+    ai: { ...AI_DEFAULTS, aggroRange: 12, orbitRadius: 4, attackEngageRange: 9, moveSpeed: 4.4, orbitSpeed: 2.6, repositionSpeed: 2.8,
+      maxTurnSpeed: 6, turnSmoothTime: 0.1, decisionDelayRange: { x: 0.45, y: 0.85 }, repositionDurationRange: { x: 0.3, y: 0.8 }, recoverDuration: 0.4,
+      attacks: [
+        { ability: 'RoninIai', weight: 0.4 },
+        { ability: 'RoninStep', weight: 0.35 },
+        { ability: 'RoninWhirl', weight: 1.2 },
+        { ability: 'RoninOni', weight: 0.3 },
+      ],
+      repeatWeight: 0.15,
+      passives: [{ ability: 'RoninRiposte' }] },
+  },
 };
 
 // Guardians lose patience as a floor drags on (src/game/guardianRage.js). A floor's fill

@@ -22,6 +22,9 @@ const guns = (...volleys) => {
   return { muzzles, volleys: volleys.map((v) => v.map((m) => muzzles.push(m) - 1)) };
 };
 
+// The Ronin's thrown slashes (RoninIai's `wave`, RoninStep's `cleaves`): one size, one speed.
+const RONIN_THROWN = { speed: 16, halfSpan: 2, bulge: 0.7, thick: 0.5, alpha: 0.85 };
+
 export const ABILITIES = {
   GoblinThrow: {
     type: 'throw', tell: 'throw', cooldown: 5, range: 15, windUpTime: 1, lockTime: 0.25, duration: 0.3, recoveryTime: 0.5,
@@ -698,6 +701,87 @@ export const ABILITIES = {
     type: 'echo', tell: 'echo', cooldown: 6, range: 9, windUpTime: 0.7, lockTime: 0, duration: 2.75, recoveryTime: 0.7,
     damageMultiplier: 0.7, parryStunTime: 0, requireClearAttackPath: false,
     count: 6, every: 0.5, delay: 1, radius: 2.1, burnTime: 0.14, notes: [1, 1.122, 1.26, 1.335, 1.498, 1.682],
+  },
+  // The Ronin's (RONIN, roninRig.js): its katana is the weapon, the hitbox the blade wherever it
+  // has swept since the last step (`bladeHit`: along it from `inner` from the root out to its
+  // point, or a big cut's aura past it, as far as its smear shows, `radius` either side, at
+  // `samples` points of its sweep a step), its parry cue flashing on it. Each cut is all but
+  // instant (`swingTime`, two steps); what gives it away is the stance its katana is drawn
+  // into first, its own for each attack, in silence. Parried, a cut stops there and glances off:
+  // it's hurt, not stunned (`unstunned`), but for Oni giri's last cut and its riposte's.
+  // Whatever a cut threw on is broken with it.
+  // Iai: drawn back on one side, it cuts across stepping `stepDistance` in over `stepTime`,
+  // throwing a slash on ahead (`wave`: a crescent `halfSpan` either side and `bulge` deep at its
+  // middle, `thick` through, launched from `from` ahead and flying at `speed` out to `reach`,
+  // `damageMultiplier` of its damage, stopped by walls; RONIN_THROWN). Parried, the slash breaks and hurts
+  // the Ronin without stunning it. Now and then (`followChance`) a second cut comes `followGap`
+  // after the first, back across the other way, turned after the player by up to `turnDeg`,
+  // its own slash and cue with it.
+  RoninIai: {
+    type: 'roninIai', tell: 'roninIai', cooldown: 3, range: 6, windUpTime: 0.55, lockTime: 0.15, duration: 0, recoveryTime: 0.45,
+    damageMultiplier: 1, parryStunTime: 0, unstunned: true, ...clearPath({ x: 1, y: 1 }, 0.5),
+    swingTime: 0.04, stepDistance: 1.3, stepTime: 0.12, followChance: 0.5, followGap: 0.55, turnDeg: 35,
+    bladeHit: { inner: 0, radius: 0.2, samples: 24 },
+    wave: { ...RONIN_THROWN, from: 2.4, reach: 11, damageMultiplier: 0.7 },
+    parryKnockback: 8, strikeSound: 'roninSlash',
+  },
+  // Step: its katana levelled at the player, it steps in over `stepTime` just far enough to
+  // land its cut (`hitAt` short of where they are along its aim, at most `maxStep`, never into
+  // a wall; its aim locks `lockTime` before it goes) and cuts as it lands. It's free again as
+  // soon as its cut's done, but the cut follows through without it: `cleaves.count` slashes
+  // thrown on along the way it cut, `every` apart from `first` after it cut, each from `from`
+  // ahead of where it cut (behind it, if less than 0, but never from inside a wall) plus
+  // `ahead` more than the last, flying at `speed` out `reach`, tilted `tiltDeg` one way then the other, `alpha` opaque (RONIN_THROWN). Parried, one
+  // breaks and hurts the Ronin. Parrying the step's own cut doesn't stun it, and they still come.
+  RoninStep: {
+    type: 'roninStep', tell: 'roninStep', cooldown: 4.5, range: 10.5, windUpTime: 0.7, lockTime: 0.2, duration: 0, recoveryTime: 0.3,
+    damageMultiplier: 1.1, parryStunTime: 0, unstunned: true, ...clearPath({ x: 1, y: 1 }, 0.5),
+    maxStep: 10, hitAt: 2, stepTime: 0.16, swingTime: 0.04,
+    bladeHit: { inner: 0, radius: 0.22, samples: 24 },
+    cleaves: { ...RONIN_THROWN, count: 3, first: 0.5, every: 0.25, from: -3, ahead: 0, reach: 9, tiltDeg: 12, damageMultiplier: 0.8 },
+    parryKnockback: 8, strikeSound: 'roninSlash',
+  },
+  // Whirl: with the player off to its side or behind it (more than `offDeg` off its facing,
+  // within `range`), it twirls its katana once round itself (over `twirl` of its wind-up) into
+  // place across its front, then sweeps it `sweepDeg` round its side toward them from
+  // `startDeg`, and after `gap` on round the other side, each sweep its own cue. It doesn't
+  // turn meanwhile. A sweep parried glances off: it isn't stunned, and the next still comes.
+  RoninWhirl: {
+    type: 'roninWhirl', tell: 'roninWhirl', cooldown: 3, range: 3.4, windUpTime: 0.75, lockTime: 0, duration: 0, recoveryTime: 0.45,
+    damageMultiplier: 1, parryStunTime: 0, unstunned: true, requireClearAttackPath: false,
+    offDeg: 65, startDeg: -20, sweepDeg: 200, twirl: 0.6, swingTime: 0.04, gap: 0.4,
+    bladeHit: { inner: 0, radius: 0.24, samples: 32 },
+    parryKnockback: 8, strikeSound: 'roninWhirl',
+  },
+  // Oni giri: it twirls its katana once round itself (over `twirl` of its wind-up) and lays it
+  // straight back along its back, and it's gone. `goneTime` later (its parry cue flashing where
+  // it was) it cuts straight through from there to `behind` past the player, and at least
+  // `minTravel` from where it went (short of any wall; with no room past them, short of them):
+  // the whole line hurts at once (`path`: as wide as its body, for `burn`, `damageMultiplier`
+  // of its damage; parried, it hurts the Ronin without stunning it, its cue red), and
+  // `dashTime` later it's there, turned to them. `holdTime` after (its aim locking `lockTime`
+  // before) a big cut, dashing back in over `stepTime` just before it to land it `hitAt` short
+  // of them (at most `maxStep`, never into a wall): parried, this cut stuns it
+  // (for `parryStunTime`). Gone, nothing touches it.
+  RoninOni: {
+    type: 'roninOni', tell: 'roninOni', cooldown: 7, range: 9, windUpTime: 0.85, lockTime: 0.2, duration: 0, recoveryTime: 0.55,
+    damageMultiplier: 1.3, parryStunTime: 1.5, ...clearPath({ x: 0.8, y: 0.8 }, 0.4),
+    twirl: 0.6, goneTime: 0.5, dashTime: 0.08, behind: 1.9, minTravel: 10, holdTime: 0.55, swingTime: 0.04, aura: 0.9,
+    hitAt: 1.8, maxStep: 10, stepTime: 0.14,
+    path: { burn: 0.06, damageMultiplier: 1 },
+    bladeHit: { inner: 0, radius: 0.24, samples: 24 },
+    parryKnockback: 8, strikeSound: 'roninBigSlash',
+  },
+  // Riposte: never picked by its AI. Free, a blow of the player's sword from within `arcDeg`
+  // ahead is now and then (`chance`, at most once a `cooldown`) parried on its katana, nothing
+  // landing. It holds there, frozen, for `guardTime`, then with no warning cuts back at them,
+  // a big cut from right where it stands, turned to them. Parried, that cut stuns it.
+  RoninRiposte: {
+    type: 'roninRiposte', tell: 'roninRiposte', cooldown: 6, range: 0, windUpTime: 0, lockTime: 0, duration: 0, recoveryTime: 0.55,
+    damageMultiplier: 1.4, parryStunTime: 1.8, requireClearAttackPath: false,
+    chance: 0.35, arcDeg: 220, guardTime: 0.5, swingTime: 0.04, aura: 1,
+    bladeHit: { inner: 0, radius: 0.24, samples: 24 },
+    parryKnockback: 10, strikeSound: 'roninBigSlash',
   },
   WardenDash: {
     type: 'dash', tell: 'charge', cooldown: 3, range: 7, windUpTime: 1, duration: 1, recoveryTime: 0.5,

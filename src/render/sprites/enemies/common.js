@@ -24,6 +24,7 @@ export const VOIDS = {
   binaryTwin: { core: '#3a2408', edge: '#0a0602', clouds: [['#ffbc48', 0.26], ['#fff2d0', 0.12], ['#e0661c', 0.2]], seed: 103 },
   jet: { core: '#3a1508', edge: '#080302', clouds: [['#e8702a', 0.22], ['#b0261c', 0.22]], seed: 97 },
   carillon: { core: '#2a1d0c', edge: '#07040a', clouds: [['#e0a040', 0.2], ['#6b3a10', 0.24], ['#7a5cff', 0.1]], seed: 137 },
+  ronin: { core: '#0b0b0e', edge: '#020203', clouds: [], seed: 139 },
   blight: { core: '#12300c', edge: '#030802', clouds: [['#6cc832', 0.26], ['#c8d82a', 0.12], ['#2a9a5a', 0.18]], seed: 73 },
 };
 

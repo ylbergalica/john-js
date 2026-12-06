@@ -31,6 +31,7 @@ import { BINARY_ART, binaryPath, binaryOutline } from './enemies/binary.js';
 import { novaOutline, novaVoid } from './enemies/nova.js';
 import { blightOutline, blightVoid, blightPartSprites } from './enemies/blight.js';
 import { carillonOutline, carillonVoid, carillonDome, carillonMouth, carillonSide, carillonSideVoid } from './enemies/carillon.js';
+import { roninOutline, roninVoid, roninKatana } from './enemies/ronin.js';
 import { tail, dashGhost, orb, crescent, comet, core, hexFlat, hexPointed, exitPortal, hexFrame } from './player.js';
 import { anchorObject, anchorIcon } from './aspects/anchor.js';
 import { propSprites, angerSign, shard } from './props.js';
@@ -149,6 +150,9 @@ export function sprites() {
     carillon_mouth: carillonMouth(),
     carillon_side: carillonSide(),
     carillon_side_void: carillonSideVoid(),
+    ronin_idle: roninOutline(),
+    ronin_idle_void: roninVoid(),
+    ronin_katana: roninKatana(),
     tail: tail(),
     dash_ghost: dashGhost(),
     spark: spark(),

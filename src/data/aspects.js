@@ -103,7 +103,7 @@ export const ASPECTS = [
     description: 'Blink a short distance, flashing damage at the destination.',
     // Each of your attacks landing on an enemy, and each parry, takes cooldownReductionPerTrigger
     // seconds off the cooldown; a kill (not by its own star) ends it.
-    maxBlinkDistance: 6, baseCooldown: 7, cooldownReductionPerTrigger: 1,
+    maxBlinkDistance: 6, baseCooldown: 7, cooldownReductionPerTrigger: 0,
     // Where you land, a star of light flashes out (arrive.star and its fainter twin, `cross`),
     // striking every enemy and prop its points or its middle touch, once, as it flashes:
     // within armWidth of a point's line, or `core` of its centre.

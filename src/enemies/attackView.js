@@ -21,7 +21,7 @@
 //   LegLook        the Centipede's shed legs, flung.
 //   CueFlash       one parry cue star (EnemyAttackFx's, or one an attack shows on its own).
 import { Container, Graphics, Sprite, Texture } from 'pixi.js';
-import { ATTACK_FX, BLOB as BL, CENTIPEDE as CE, COMET as CO, COLLAPSAR as CL, CRESCENT as CR, FIXED_DT, MIST_BALL as M, TYRANT as TY, WEB as WB } from '../data/config.js';
+import { ATTACK_FX, BLOB as BL, CENTIPEDE as CE, COMET as CO, COLLAPSAR as CL, CRESCENT as CR, FIXED_DT, MIST_BALL as M, NIHIL as NI, TYRANT as TY, WEB as WB } from '../data/config.js';
 import { clamp01, lerp, lerpColor, smoothStep01, randInsideUnitCircle, TAU } from '../engine/math.js';
 import { sfx } from '../audio/sfx.js';
 import { tex } from '../render/assets.js';
@@ -167,7 +167,7 @@ export class EnemyAttackFx {
       const pulse = 0.5 + 0.5 * Math.sin(TAU * (r0 * elapsed + ((r1 - r0) * elapsed * elapsed) / (2 * Math.max(1e-3, duration))));
       const strength = fade * lerp(0.5, 1, t);
       glow = W.glowAlpha * strength * lerp(0.6, 1, pulse);
-      tint = W.tintAlpha * strength * lerp(0.7, 1, pulse);
+      tint = W.tintAlpha * strength * lerp(0.7, 1, pulse) * (tell.tint ?? 1);
       // The attack's pose, trembling harder as the strike nears.
       const lean = tell.lean * r * ease, j = randInsideUnitCircle(), shake = W.tremble * r * t;
       view.position.set(p.x - Math.cos(rot) * lean + j.x * shake, p.y - Math.sin(rot) * lean + j.y * shake);
@@ -183,7 +183,7 @@ export class EnemyAttackFx {
     if (!windup && since >= 0 && since < S.popTime) {
       const k = since / S.popTime;
       sx = sy = 1 + S.pop * (1 - k) ** 2;
-      tint = Math.max(tint, 1 - k);
+      tint = Math.max(tint, (1 - k) * (tellOf(last).tint ?? 1));
       tintColor = X.hot;
       glow = Math.max(glow, W.glowAlpha * (1 - k));
     }
@@ -1127,6 +1127,62 @@ export class LegLook {
   destroy() { this.container.destroy({ children: true }); }
 }
 
-export const PROJECTILE_LOOKS = { leg: LegLook, orb: ProjectileLook, mist: MistBallLook, crescent: CrescentLook, blob: BlobLook, canister: CanisterLook, silk: SilkLook, bolt: BoltLook, shell: ShellLook, ember: EmberLook, darkOrb: DarkOrbLook, coal: CoalLook };
+// One of the Nihil's black fires (NIHIL.flame): a black heart, its flame licking back off it the
+// way it came, flickering, edged in violet, in a violet glow with a trail.
+export class VoidFlameLook {
+  get color() { return NI.flame.color; }
+  get maxTrail() { return NI.flame.trail; }
+
+  constructor(parent, { trail = true } = {}) {
+    const F = NI.flame;
+    this.container = new Container();
+    this.halo = sprite(tex.mist, this.container, { blendMode: 'add', tint: F.color });
+    this.trail = trail ? sprite(tex.comet, this.container, { blendMode: 'add', tint: F.color }) : null;
+    this.trail?.anchor.set(COMET_HEAD, 0.5);
+    this.fire = new Graphics();
+    this.fire.blendMode = 'add';
+    this.ink = new Graphics();
+    this.fire.scale.set(1 / 32);
+    this.ink.scale.set(1 / 32);
+    this.container.addChild(this.fire, this.ink);
+    for (const s of this.container.children) s.visible = true;
+    this.seed = Math.random() * 100;
+    parent.addChild(this.container);
+  }
+
+  // Its outline, `size` across its heart (× `grow`), licking back the way it came (`rot` its
+  // heading) in `tongues` tongues, flickering, at time `now`, in its graphics' units (32 a tile).
+  shape(now, rot, size, grow) {
+    const F = NI.flame, pts = [], n = 44, c = Math.cos(rot), s = Math.sin(rot), r = (size / 2) * grow * 32;
+    for (let i = 0; i < n; i++) {
+      const a = (TAU * i) / n, back = Math.max(0, -Math.cos(a)) ** 1.4, wave = Math.sin(a * F.tongues + now * F.flicker * 0.45 + this.seed);
+      const lick = 1 + back * F.tail * (0.5 + 0.5 * wave * wave) * (0.85 + 0.15 * Math.sin(now * F.flicker + this.seed)) + 0.07 * Math.sin(now * F.flicker * 1.3 + a * 9);
+      const u = Math.cos(a) * r * lick, v = Math.sin(a) * r * (1 - 0.45 * back);
+      pts.push(c * u - s * v, s * u + c * v);
+    }
+    return pts;
+  }
+
+  render(now, x, y, rot, size, { glow = 1, trailLength = 0 } = {}) {
+    const F = NI.flame, pulse = 0.5 + 0.5 * Math.sin(now * F.flicker * 0.7 + this.seed);
+    this.container.position.set(x, y);
+    this.halo.width = this.halo.height = size * F.halo.size * lerp(0.9, 1.1, pulse);
+    this.halo.alpha = F.halo.alpha * glow;
+    clearGraphics(this.fire);
+    clearGraphics(this.ink);
+    this.fire.poly(this.shape(now, rot, size, 1.3)).fill({ color: F.color, alpha: F.alpha * glow });
+    this.fire.poly(this.shape(now + 0.05, rot, size, 1.05)).fill({ color: F.edge, alpha: F.edgeAlpha * glow });
+    this.ink.poly(this.shape(now + 0.1, rot, size, 0.82)).fill({ color: F.core, alpha: 0.96 });
+    if (!this.trail) return;
+    this.trail.visible = trailLength > 0.01;
+    this.trail.rotation = rot;
+    this.trail.width = trailLength / COMET_HEAD;
+    this.trail.height = size * F.trailWidth;
+  }
+
+  destroy() { this.container.destroy({ children: true }); }
+}
+
+export const PROJECTILE_LOOKS = { leg: LegLook, orb: ProjectileLook, mist: MistBallLook, crescent: CrescentLook, blob: BlobLook, canister: CanisterLook, silk: SilkLook, bolt: BoltLook, shell: ShellLook, ember: EmberLook, darkOrb: DarkOrbLook, coal: CoalLook, voidFlame: VoidFlameLook };
 // The colour a look bursts into, by an ability's `look`.
-export const lookColor = (look) => ({ mist: M.color, blob: BL.color, canister: BL.color, bolt: TY.bolt.color, shell: TY.shell.color, ember: CO.ember.color, darkOrb: CL.darkOrb.color, coal: CL.ember.orange.color })[look] ?? X.color;
+export const lookColor = (look) => ({ mist: M.color, blob: BL.color, canister: BL.color, bolt: TY.bolt.color, shell: TY.shell.color, ember: CO.ember.color, darkOrb: CL.darkOrb.color, coal: CL.ember.orange.color, voidFlame: NI.flame.color })[look] ?? X.color;

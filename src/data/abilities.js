@@ -871,6 +871,73 @@ export const ABILITIES = {
     spear: { angle: 0.2, bend: -0.45 }, thrustTime: 0.12, straighten: 0.45, stretch: 1.1, hold: 0.22, step: 2, stepSpeed: 18, lashRadius: 0.17,
     chainWindUp: 0.48, strikeSound: 'centipedeThrust',
   },
+  // The Nihil's (NIHIL, nihilRig.js): its hands show each one, held out as it casts. A black
+  // fire or a star's burst parried breaks and hurts it (a parry's damage, `damageMultiplier` of
+  // its own) without stunning it (`unstunned`, red cues); its great hand parried stuns it. Its
+  // maelstrom can't be parried.
+  // Rift: a whirlpool opens under it over its wind-up, and another, dim, where it'll come out:
+  // `near` [min, max] from the player, room for it, in their sight, behind them if it can. It
+  // sinks into the one, spinning (`sinkTime`), is gone `goneTime`, and comes out of the other
+  // (`riseTime`), turned to them, untouchable meanwhile. Rare: once it has gone, not again for
+  // `every` [min, max] s, nor before `first` [min, max] s into the fight (its `cooldown` unused).
+  // Its AI does it from `minRange` to `range` off, going straight into `follow.ability`
+  // `follow.chance` of the time; and wherever it is, once the player has been further than
+  // `far.range` or out of its sight for `far.unseen` (either, for `far.after`), it goes to them
+  // on its own, `far.near` from them, as soon as it can go again.
+  NihilRift: {
+    type: 'nihilRift', tell: 'nihilRift', cooldown: 0, range: 14, minRange: 3.5, windUpTime: 0.9, lockTime: 0, duration: 0, recoveryTime: 0.35,
+    damageMultiplier: 0, parryStunTime: 0, requireClearAttackPath: false,
+    every: [30, 60], first: [15, 30],
+    sinkTime: 0.65, goneTime: 0.3, riseTime: 0.55, near: [2.2, 3.1],
+    far: { range: 13, unseen: 2.5, after: 5, near: [3.2, 4.6] },
+    follow: { ability: 'NihilGrasp', chance: 0.45 },
+  },
+  // Maelstrom: it holds a hand out through the wind-up, and a whirlpool opens where the player
+  // is as it ends: harmless for `formTime` as it forms (its rim faint), then live for
+  // `liveTime`, widening from `radius[0]` to `radius[1]`, hurting all within it (whenever their
+  // invincibility runs out), then sinking in over `fadeTime`, harmless.
+  NihilMaelstrom: {
+    type: 'nihilMaelstrom', tell: 'nihilMaelstrom', cooldown: 7, range: 11, windUpTime: 0.75, lockTime: 0, duration: 0, recoveryTime: 0.55,
+    damageMultiplier: 0.6, parryStunTime: 0, requireClearAttackPath: false, windupSound: 'nihilCast',
+    formTime: 0.5, liveTime: 3, fadeTime: 0.35, radius: [1.1, 3],
+  },
+  // Black fires: a black flame in its hand through the wind-up, the hand drawn back round behind
+  // it (`pose`: its wrist at [x, y] (y out to its side) and pointing `rot` rad round from its
+  // facing, [as the wind-up starts, drawn back]), then `count` thrown out from it by turns, either
+  // side, `launchDeg` round from its facing (behind it, away from the player), `gap` apart, each
+  // flying at `speed` and curling round after the player at up to `turnRate` from `homingDelay`
+  // to `homingTime` after it's thrown, for `lifetime`, passing through walls; each cued on the hand
+  // that throws it. It turns after them at up to `turnRateBody` meanwhile.
+  NihilFlames: {
+    type: 'nihilFlames', tell: 'nihilFlames', cooldown: 5, range: 10, windUpTime: 0.85, lockTime: 0, duration: 0, recoveryTime: 0.5,
+    damageMultiplier: 0.8, parryStunTime: 0, unstunned: true, requireClearAttackPath: false,
+    pose: { x: [0.55, -0.5], y: [0.95, 1.12], rot: [0.9, 2.35] },
+    count: 3, gap: 0.45, launchDeg: 140, speed: 11.5, turnRate: 6.5, homingDelay: 0.25, homingTime: 2, lifetime: 3.4, size: 0.55, turnRateBody: 3,
+  },
+
+  // Void stars: its hands spread through the wind-up, and `count` stars fly out from them over
+  // `travelTime` to their places on a circle `radius` round the player, which follows them
+  // (easing after them over `follow`) as the stars orbit it at `orbitSpeed` rad/s. The first bursts
+  // at the player `first` s after they're there, the rest one at a time `every` apart,
+  // in no order: each swells and flickers over its last `tellTime`, its aim fixed for its last
+  // `aimLock`, its own cue flashing on it, nothing showing where it'll go; then it bursts into a
+  // nebula billowing out at the player (`burst`: `halfDeg` either side, its front running out to
+  // `length` over `runTime`, the nebula filling it as it goes, hurting until `burnTime` after).
+  // It starts no other attack till the last star has burst (Enemy.holdAttacksUntil).
+  NihilStars: {
+    type: 'nihilStars', tell: 'nihilStars', cooldown: 8, range: 10, windUpTime: 0.7, lockTime: 0, duration: 0, recoveryTime: 0.6,
+    damageMultiplier: 0.8, parryStunTime: 0, unstunned: true, requireClearAttackPath: false,
+    count: 4, radius: 5, travelTime: 0.6, orbitSpeed: 0.7, follow: 0.1, first: 1.5, every: 0.7, tellTime: 0.5, aimLock: 0.15,
+    burst: { length: 6.5, halfDeg: 15, runTime: 0.07, burnTime: 0.1, damageMultiplier: 0.8 },
+  },
+  // Great hand: a great hand grows out from under its cloak on one side through the wind-up
+  // (NIHIL.grasp), drawn back, then sweeps across its front in `swingTime`, its hitbox the hand
+  // wherever it has swept since the last step (at `samples` points of its sweep), held `hold`.
+  NihilGrasp: {
+    type: 'nihilGrasp', tell: 'nihilGrasp', cooldown: 2.5, range: 3.9, windUpTime: 0.6, lockTime: 0.18, duration: 0.28, recoveryTime: 0.45,
+    damageMultiplier: 1.3, parryStunTime: 1.3, requireClearAttackPath: false,
+    swingTime: 0.13, hold: 0.15, samples: 8, parryKnockback: 6, strikeSound: 'nihilGrasp',
+  },
   WardenDash: {
     type: 'dash', tell: 'charge', cooldown: 3, range: 7, windUpTime: 1, duration: 1, recoveryTime: 0.5,
     damageMultiplier: 1, parryStunTime: 1, ...clearPath({ x: 1.25, y: 1.25 }, 0.35),

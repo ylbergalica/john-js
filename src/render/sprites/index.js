@@ -33,6 +33,7 @@ import { blightOutline, blightVoid, blightPartSprites } from './enemies/blight.j
 import { carillonOutline, carillonVoid, carillonDome, carillonMouth, carillonSide, carillonSideVoid } from './enemies/carillon.js';
 import { roninOutline, roninVoid, roninKatana } from './enemies/ronin.js';
 import { centipedeOutline, centipedeVoid } from './enemies/centipede.js';
+import { nihilOutline, nihilShape, nihilVoid } from './enemies/nihil.js';
 import { tail, dashGhost, orb, crescent, comet, core, hexFlat, hexPointed, exitPortal, hexFrame } from './player.js';
 import { anchorObject, anchorIcon } from './aspects/anchor.js';
 import { propSprites, angerSign, shard } from './props.js';
@@ -156,6 +157,9 @@ export function sprites() {
     ronin_katana: roninKatana(),
     centipede_idle: centipedeOutline(),
     centipede_idle_void: centipedeVoid(),
+    nihil_idle: nihilOutline(),
+    nihil_idle_void: nihilVoid(),
+    nihil_shape: nihilShape(),
     tail: tail(),
     dash_ghost: dashGhost(),
     spark: spark(),

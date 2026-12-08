@@ -1040,6 +1040,85 @@ const SOUNDS = {
     for (let i = 0, t = 0; t < 2; i++, t += 0.035 + t * 0.12) noise(v, { filter: 'highpass', freq: 3200 + (i % 4) * 600, at: t, dur: 0.014, vol: 0.1 * (1 - t / 2.2), attack: 0.001 });
     noise(v, { filter: 'highpass', freq: 2400, to: 1200, dur: 2, vol: 0.08, attack: 0.05 });
   },
+  // the Nihil
+  nihilRiftOpen(v) { // whirlpools tearing open: a swirling rush rising a long while, a deep hollow drone sliding up under it, a shimmer high over it
+    noise(v, { freq: 200, to: 2200, q: 2.2, dur: 1, vol: 0.18, attack: 0.5 });
+    const o = tone(v, { type: 'triangle', freq: 48, to: 120, dur: 1.05, vol: 0.16, attack: 0.4, out: dull(v, 600, 1) });
+    lfo(v, o.frequency, { rate: 9, depth: 7, dur: 1.05 });
+    for (const freq of [660, 990, 1485]) tone(v, { freq, to: freq * 1.5, dur: 0.95, vol: 0.016, attack: 0.6 });
+  },
+  nihilRiftSink(v) { // swallowed: everything sucked down a long way, the pitch dropping away to nothing, a deep thud as it closes
+    noise(v, { freq: 3000, to: 120, q: 1.4, dur: 0.7, vol: 0.24, attack: 0.02 });
+    tone(v, { freq: 520, to: 40, dur: 0.66, vol: 0.13, attack: 0.01 });
+    tone(v, { freq: 70, to: 30, at: 0.6, dur: 0.35, vol: 0.24, attack: 0.004, out: dull(v, 300, 1) });
+  },
+  nihilRiftRise(v) { // bursting out: a deep boom, a rush of air flung out, a shimmer ringing after it
+    tone(v, { freq: 55, to: 160, dur: 0.18, vol: 0.32, attack: 0.002, out: grit(v, 1.3, 0.5) });
+    tone(v, { freq: 40, to: 28, at: 0.05, dur: 0.9, vol: 0.22, attack: 0.01, out: dull(v, 240, 1) });
+    noise(v, { freq: 400, to: 3000, q: 1, dur: 0.5, vol: 0.22, attack: 0.004 });
+    noise(v, { filter: 'highpass', freq: 3000, to: 1600, at: 0.1, dur: 1.1, vol: 0.05, attack: 0.05 });
+    for (const [freq, at] of [[1320, 0.05], [1760, 0.12], [2217, 0.2]]) tone(v, { type: 'triangle', freq, to: freq * 0.98, at, dur: 1, vol: 0.022 });
+  },
+  nihilCast(v) { // the void gathering in its palm: a dark swell drawn in, a whisper over it
+    for (const freq of [55, 55.8]) tone(v, { type: 'sawtooth', freq, to: freq * 1.6, dur: 0.8, vol: 0.06, attack: 0.5, out: dull(v, 500, 2) });
+    noise(v, { freq: 3200, to: 1400, q: 3, dur: 0.75, vol: 0.05, attack: 0.5 });
+    noise(v, { freq: 500, to: 1100, q: 1.5, dur: 0.75, vol: 0.08, attack: 0.55 });
+  },
+  nihilCastRelease(v) { // let go: a soft, deep thrum
+    tone(v, { freq: 110, to: 70, dur: 0.3, vol: 0.18, attack: 0.004 });
+    noise(v, { filter: 'lowpass', freq: 900, to: 200, dur: 0.25, vol: 0.12, attack: 0.004 });
+  },
+  nihilMaelstrom(v) { // the whirlpool igniting: a deep swirling roar, wobbling, and a low boom
+    tone(v, { freq: 62, to: 40, dur: 0.6, vol: 0.28, attack: 0.004, out: grit(v, 1.2, 0.45) });
+    const o = tone(v, { type: 'sawtooth', freq: 48, to: 52, dur: 1.4, vol: 0.06, attack: 0.08, out: dull(v, 400, 2) });
+    lfo(v, o.frequency, { rate: 6, depth: 5, dur: 1.4 });
+    noise(v, { freq: 700, to: 300, q: 1.8, dur: 1.3, vol: 0.12, attack: 0.05 });
+  },
+  nihilFlameCast(v) { // a black flame lit in its hand: a muffled whoomp, then crackling
+    noise(v, { filter: 'lowpass', freq: 300, to: 1200, dur: 0.3, vol: 0.2, attack: 0.04 });
+    for (let i = 0; i < 6; i++) noise(v, { freq: 1800 + Math.random() * 1600, q: 2, at: 0.1 + i * 0.06 + Math.random() * 0.03, dur: 0.02, vol: 0.04, attack: 0.001 });
+  },
+  nihilFlame(v) { // one thrown: a breathy whoosh with a dark crackle in it
+    noise(v, { freq: 500, to: 1600, q: 1, dur: 0.22, vol: 0.2, attack: 0.01 });
+    noise(v, { filter: 'lowpass', freq: 380, to: 160, dur: 0.18, vol: 0.14, attack: 0.004 });
+    for (let i = 0; i < 3; i++) noise(v, { freq: 2600, q: 2, at: 0.03 + i * 0.04, dur: 0.015, vol: 0.05, attack: 0.001 });
+  },
+  nihilShatter(v) { // something of its broken: a dull crack and violet glass falling away
+    noise(v, { freq: 2200, to: 900, q: 1.4, dur: 0.1, vol: 0.22, attack: 0.002 });
+    tone(v, { type: 'triangle', freq: 330, to: 160, dur: 0.14, vol: 0.08 });
+    tinkles(v, 5, { spread: 0.25, vol: 0.035, lo: 1800, hi: 4200 });
+  },
+  nihilStarsCast(v) { // stars forming in its hands: a dark shimmer climbing
+    arp(v, [196, 233, 294, 349], 0.12, { type: 'triangle', dur: 0.5, vol: 0.035, attack: 0.02 });
+    noise(v, { filter: 'highpass', freq: 3000, to: 6000, dur: 0.7, vol: 0.04, attack: 0.4 });
+    tone(v, { freq: 58, to: 74, dur: 0.75, vol: 0.1, attack: 0.4 });
+  },
+  nihilStarLaunch(v) { // flung out: four soft rushes fanning away
+    for (let i = 0; i < 4; i++) noise(v, { freq: 900 + i * 260, to: 2400 + i * 400, q: 1.6, at: i * 0.03, dur: 0.22, vol: 0.08, attack: 0.01 });
+    tone(v, { freq: 300, to: 600, dur: 0.18, vol: 0.04 });
+  },
+  nihilStarBurst(v) { // a star bursting: a sharp crack, a dusty boom, a rush of it flung out, its shimmer torn away
+    noise(v, { filter: 'highpass', freq: 2600, dur: 0.05, vol: 0.2, attack: 0.001 });
+    tone(v, { freq: 110, to: 36, dur: 0.4, vol: 0.3, attack: 0.002, out: grit(v, 1.3, 0.5) });
+    noise(v, { freq: 1600, to: 300, q: 0.8, dur: 0.45, vol: 0.26, attack: 0.003 });
+    noise(v, { filter: 'highpass', freq: 4200, to: 2000, dur: 0.35, vol: 0.07, attack: 0.005 });
+    tone(v, { type: 'triangle', freq: 1760, to: 1500, at: 0.03, dur: 0.5, vol: 0.02 });
+  },
+  nihilGraspRise(v) { // the great hand rising from under it: a slow, deep groan and a hiss of mist
+    for (const freq of [41, 41.6]) tone(v, { type: 'sawtooth', freq, to: freq * 1.35, dur: 0.65, vol: 0.09, attack: 0.3, out: dull(v, 300, 2) });
+    noise(v, { freq: 900, to: 400, q: 1.2, dur: 0.6, vol: 0.09, attack: 0.25 });
+  },
+  nihilGrasp(v) { // its sweep: a heavy whoosh, low and wide
+    noise(v, { freq: 280, to: 1100, q: 0.9, dur: 0.22, vol: 0.34, attack: 0.008 });
+    noise(v, { filter: 'lowpass', freq: 400, to: 120, dur: 0.25, vol: 0.2, attack: 0.004 });
+    tone(v, { freq: 80, to: 46, dur: 0.22, vol: 0.14, attack: 0.004 });
+  },
+  nihilDying(v) { // drawn back into the void: everything spiralling down and away, a whisper left
+    const o = tone(v, { type: 'triangle', freq: 330, to: 40, dur: 2.1, vol: 0.12, attack: 0.02 });
+    lfo(v, o.frequency, { rate: 7, depth: 14, dur: 2.1 });
+    noise(v, { freq: 1800, to: 200, q: 1.6, dur: 2, vol: 0.12, attack: 0.1 });
+    noise(v, { freq: 4200, q: 4, dur: 1.6, vol: 0.03, attack: 0.6 });
+  },
   // the Collapsar
   collapsarHum(v) { // its weight, always there: a deep beating hum, swelling and falling away
     for (const freq of [41, 41.7]) tone(v, { freq, dur: 2.9, vol: 0.13, attack: 0.9 });

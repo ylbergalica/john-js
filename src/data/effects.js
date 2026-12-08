@@ -128,7 +128,8 @@ export const ATTACK_FX = {
   // Pose: `lean` draws the body back, `squash` flattens it along its facing (a spring
   // loading), `swell` grows it (fractions of body radius / size), `twist` turns it back
   // (degrees) and on the strike it whips through past its facing (a swing). A charge with
-  // `stretchIn` eases into its stretch over that many seconds (a launch gathering speed).
+  // `stretchIn` eases into its stretch over that many seconds (a launch gathering speed). `tint`
+  // scales its tint winding up and flashing on the strike (0 for none: a move that hurts nothing).
   tells: {
     charge: { shape: 'chevrons', count: 3, spacing: 0.4, size: 0.32, lean: 0.25, squash: 0.14, swell: 0 },
     punch: { shape: 'arc', arcDeg: 70, lines: 1, reach: 0.5, to: 1.15, lean: 0.14, squash: 0, swell: 0 },
@@ -198,6 +199,11 @@ export const ATTACK_FX = {
     centipedeAmbush: { shape: 'none', lean: 0, squash: 0, swell: 0 }, // its head turning into the wall
     centipedeWhip: { shape: 'none', lean: 0, squash: 0, swell: 0 }, // its antennae drawn back, burning
     centipedeSpear: { shape: 'none', lean: 0, squash: 0, swell: 0 }, // its head rearing, its antennae drawn in
+    nihilRift: { shape: 'none', lean: 0, squash: 0, swell: 0, tint: 0 }, // its whirlpools show where it goes; it hurts nothing, so no tint
+    nihilMaelstrom: { shape: 'focus', count: 7, at: 1.45, reach: 1.3, to: 0.15, lean: 0.06, squash: 0, swell: 0.05 }, // drawn into the hand it holds out
+    nihilFlames: { shape: 'none', lean: 0.12, squash: 0, swell: 0.07, twist: 25 }, // a black flame in its hand, drawn back behind it
+    nihilStars: { shape: 'ring', reach: 1.2, to: 1.45, lean: 0, squash: 0, swell: 0.08 }, // its hands spread, the stars forming in them
+    nihilGrasp: { shape: 'none', lean: 0.1, squash: 0.04, swell: 0.04 }, // the great hand drawn back shows the side
   },
   // The parry cue: an amber four-point star with a small white core in a soft halo, popping
   // in over the first `rise` of its `time`, then shrinking away as it turns `spin` radians,
@@ -1231,4 +1237,143 @@ export const CENTIPEDE = {
   // (`color`, `alpha`), its knee `knee` of the way along; its hip end `joint`; in a faint glow
   // `halo.size` × as long and `halo.width` across.
   thrown: { color: 0xf55877, alpha: 0.95, joint: 0x2a2436, knee: 0.45, halo: { color: 0xff3a5c, size: 1.3, width: 0.5, alpha: 0.3 } },
+};
+
+// The Nihil (nihilRig.js; its shape, nihilBody.js; its sprites, sprites/enemies/nihil.js; what
+// it casts, ../enemies/nihil.js): a faceless hooded shroud of the void, nothing of it to see but
+// the cloth, dark, stars here and there in it. The whole cloth is drawn live, the starry void
+// showing through its shape: it falls `front` ahead, `back` behind, `bulge` more at its sides
+// (`hem`), `out` × that; `points` round it, torn into `tails` tails reaching up to `tatter`
+// further, `point` the sharper, their tips swaying `sway` rad. Waves run back along it from its
+// front like wind in a sheet (`wave`: `amp` of how far out it falls, `front` of that at its front
+// rising to all of it behind, `count` crests along each side, `speed` rad/s, `moving` more of
+// both × its speed; a ripple `fine` [amount, crests, speed] on them). It trails behind as it goes
+// (`drag` × its speed, at most `dragMax`), its trailing edge fluttering (`flutter`: [amount × its
+// speed, at most, crests, speed]). The light on it follows the waves (`shade`: in wedges of
+// `every` of its points, `bands` of the way out to its hem; `hem` darkening, band by band; up to
+// `darkAlpha` of `dark` where it falls in, `lightAlpha` of `light` where it billows). Under it the cloth in `fill`, with a faint `haze` of it `grow`
+// × as big. Dark mist drifts off it (`mist`, a second; more walking).
+// It has no limbs to speak of: as it drags itself along, hands of mist form out of the dark at
+// random spots round it (`grip`): one every `every` [min, max] s while it moves faster than
+// `showSpeed`, up to `max` at once, up to `spreadDeg` either side of the way it goes, `out`
+// [min, max] past its hem (`wallGap` short of any wall), `size` [min, max]; each gathers over
+// `form`, grips (curling in to `clutch`) where it formed as it hauls itself past, and comes apart
+// over its last `fade` of `life`. Casting, a hand forms where it casts from (an ability's
+// handPose), coming and going over `presence` s, easing to its pose over `ease` s.
+// A hand's shape (`hand`, at size 1): its palm, an ellipse `palm.rx` by `palm.ry` centred
+// `palm.x` from the wrist, and its fingers (`base`: where on the palm's edge, degrees; `splay`:
+// the way it points; `joints`: how its `length` is split), `width` at the knuckle, `claw` at the
+// tip; curled, each joint hooks in `hook` degrees and shortens by `fold`.
+// What a hand is made of (`wisp`): a faint dark `ink` of its shape, black mist gathered along it
+// (`puff`: `size` × how thick it is there, swirling `swirl` rad/s up to `jitter` × that), purple
+// mist through it (`purple`, on every `every`th) and a little white (`white`, at its palm, its
+// fingertips and every `every`th); smoke curling off it (`smoke`, a second, black and `glow`), more as it comes
+// apart; a wisp of mist back to the hem it came from under (`trail`: `puffs` of it).
+export const NIHIL = {
+  scale: 1.2, // how big it is: everything below (its cloak, its hands, where it casts from) × this
+  hem: {
+    front: 0.62, back: 1.12, bulge: 0.14, out: 1.03, points: 144, tails: 11, tatter: 0.12, point: 2.2, sway: 0.08,
+    wave: { amp: 0.07, front: 0.25, count: 2.2, speed: 4.2, moving: 0.12, fine: [0.025, 5, 7] },
+    drag: 0.12, dragMax: 0.6, flutter: [0.03, 0.12, 6, 11],
+    shade: { every: 1, bands: [0.25, 0.4, 0.53, 0.65, 0.76, 0.86, 0.94, 1], hem: [0, 0, 0.03, 0.07, 0.12, 0.19, 0.28], dark: 0x000000, darkAlpha: 0.36, light: 0x8a5ae8, lightAlpha: 0.16 }, fill: 0x0a0414, fillAlpha: 0.97, haze: { grow: 1.06, alpha: 0.35 },
+  },
+  mist: { rate: 8, size: [0.45, 0.8], life: [0.6, 1], speed: 0.6, color: 0x0a0414, fade: 0x2c1256, alpha: 0.45, walkRate: 18 },
+  hand: {
+    palm: { x: 0.17, rx: 0.17, ry: 0.15 },
+    fingers: [
+      { base: -82, splay: -64, length: 0.27, joints: [0.55, 0.45], width: 0.08 },
+      { base: -40, splay: -22, length: 0.4, joints: [0.45, 0.33, 0.22], width: 0.07 },
+      { base: -9, splay: -4, length: 0.46, joints: [0.45, 0.33, 0.22], width: 0.07 },
+      { base: 22, splay: 13, length: 0.41, joints: [0.45, 0.33, 0.22], width: 0.066 },
+      { base: 50, splay: 30, length: 0.32, joints: [0.45, 0.33, 0.22], width: 0.056 },
+    ],
+    middle: 2, claw: 0.01, hook: [8, 22, 34], fold: [0.08, 0.28, 0.42],
+  },
+  hands: {
+    showSpeed: 0.6, wallGap: 0.3, ease: 0.07, presence: 0.14, castGlow: 0xd7a6ff,
+    grip: { every: [0.17, 0.32], max: 3, spreadDeg: 80, out: [0.1, 0.45], size: [0.9, 1.1], life: 0.8, form: 0.16, fade: 0.32, clutch: 0.8 },
+  },
+  wisp: {
+    ink: 0x030106, inkAlpha: 0.85,
+    puff: { color: 0x040108, alpha: 0.85, size: 2.2, swirl: 3.2, jitter: 0.3 },
+    purple: { color: 0x8a4cff, alpha: 0.42, size: 2.6, every: 1 },
+    white: { color: 0xece4ff, alpha: 0.34, size: 1.5, every: 3 },
+    smoke: { rate: 22, fadeRate: 60, size: [0.18, 0.36], life: [0.35, 0.7], speed: 0.5, color: 0x05020a, fade: 0x2a1050, alpha: 0.55, glow: 0x6a2cd0, glowAlpha: 0.22 },
+    trail: { puffs: 7, size: [1.6, 0.7], alpha: 0.55 },
+  },
+  palmGlow: { size: 3.2, alpha: 0.9 },
+  // Its whirlpool, opening where it goes and where it comes out (RiftView): `arms` spiral arms
+  // `windings` turns round, from its dark eye (`eye` × its radius `r`) out, spinning `spin`
+  // rad/s, `stars` specks drawn in down it, in `colors`; collapsing, it unwinds and is flung out
+  // (`fling` × its radius) as it fades over `collapse` s. Where it'll come out shows `dim` until
+  // it's gone in. Going in it spins `turns` round as it sinks. A big thing, done rarely: mist is
+  // drawn swirling into the one it goes into (`pull`: `rate` a second, `from` [min, max] × its
+  // radius out, at `speed` with `swirl` × that round, `glow` of it glowing; `sinking` × more as
+  // it sinks), the floor caving in as it sinks (`cave`: a shake, a ring closing in); coming out,
+  // the other bursts open (`burst`): a hard shake, `rings` racing out, a `flash`, a nebula flung
+  // out all round (`nebula`: dark, half of it glowing in `colors`), dust. Its mist slows by `drag`.
+  rift: {
+    r: 1.9, arms: 5, windings: 1.2, spin: 7, eye: 0.38, stars: 14, fling: 0.7, collapse: 0.32, dim: 0.55, turns: 0.85, armWidth: 0.3, vein: { mix: 0.45, alpha: 0.32 },
+    colors: [0x8a3cff, 0xc04cff, 0x4a5cff, 0x9a7cff, 0x6a1fd0], alpha: 0.42, core: 0xe9dcff, glow: { color: 0x5a1fb0, size: 2.8, alpha: 0.55 },
+    drag: 1.6,
+    pull: { rate: 70, sinking: 1.5, from: [1.2, 2.6], speed: 4.5, swirl: 0.9, size: [0.5, 1.1], life: 0.55, glow: 0.5, dark: 0x0b0416, light: 0xa66cff, alpha: 0.7, lightAlpha: 0.6 },
+    cave: { shake: { duration: 0.7, strength: 0.12, frequency: 12 }, ring: { time: 0.6, from: 6.5, to: 0.3, alpha: 0.55, color: 0x9a5cff } },
+    burst: {
+      shake: { duration: 0.55, strength: 0.5, frequency: 16 },
+      rings: [{ delay: 0, time: 0.45, from: 0.6, to: 8, alpha: 0.9, color: 0xb06bff }, { delay: 0.1, time: 0.65, from: 0.6, to: 12, alpha: 0.55, color: 0x5a6cff }],
+      flash: { time: 0.4, from: 1.5, to: 9, alpha: 1, color: 0x8a4cff },
+      nebula: { count: 80, speed: [3, 13], size: [0.9, 2.4], life: [0.9, 1.8], grow: 1.8, dark: 0x0b0416, fade: 0x2a1050, alpha: 0.75, lightAlpha: 0.55, colors: [0x8a3cff, 0x4a5cff, 0xc04cff, 0x9a7cff] },
+      dust: { count: 40, speed: 11, lifetime: 0.6, size: 0.3, coneDeg: 180, color: 0xc69bff },
+    },
+  },
+  // Its maelstrom on the floor (Maelstrom): forming harmless, faint, its rim thin; live, its rim
+  // bright (`rimLive`) and its arms turning over the dark (`fill`), everything within it hurting;
+  // spent, it sinks into itself, dim.
+  maelstrom: {
+    arms: 6, windings: 1.1, spin: 2.6, eye: 0.3, stars: 18, armWidth: 0.26, vein: { mix: 0.35, alpha: 0.3 },
+    colors: [0x7a2cff, 0xb04cff, 0x3c3cd8, 0x9a70ff, 0x5a18b8], alpha: 0.3,
+    fill: 0x07020f, fillAlpha: 0.82, rim: 0xb36bff, rimLive: 0xd2a8ff, rimWidth: 0.06, rimGlow: 0.3, formAlpha: 0.35,
+    ignite: { count: 22, speed: 6, lifetime: 0.4, size: 0.3, coneDeg: 180, color: 0xc69bff },
+  },
+  // Its black fires (VoidFlameLook): a black heart, its flame (`alpha`, its `edge` `edgeAlpha`)
+  // licking back up to `tail` × its size in `tongues` tongues, flickering, in a violet `halo`, a
+  // trail behind.
+  flame: { color: 0x9a4cff, alpha: 0.6, core: 0x05010a, edge: 0xb47cff, edgeAlpha: 0.38, tail: 2.3, tongues: 3, flicker: 17, halo: { size: 3.2, alpha: 0.55 }, trail: 1.8, trailWidth: 1.1 },
+  // Its void stars (VoidOrrery): a black core `size` across, rimmed and glinting (`glintSize` × its
+  // size), in a `halo`; as one is about to burst it swells (`swell`) and flickers, nothing showing
+  // where it'll go. Bursting, its head races out at the front of where it hurts, a bright crescent
+  // (`burst.head`: `puffs` of soft light along it, each `overlap` × the gap between them long,
+  // `width` deep, `inset` back from its reach into the cloud, in a `glow` as deep, across `span`
+  // of its cone, running `run` on as it fades
+  // over `fade` s); it pops (`burst.pop`: a white `flash` going `color`, a `ring` racing
+  // out, a jolt of `shake`), a puff of it all round (`burst.puff`) and a nebula billowing out
+  // over just where it hurts (`burst.nebula`: as its front runs out, `perUnit` puffs for each unit
+  // it runs, within `within` of its cone's width, `from` × as far out, `size` [min, max] + `widen` ×
+  // the cone's width there, flung on at `drift` [min, max] up to `scatter` rad off and slowing, growing `grow` ×; dark, `glowShare` of it glowing in
+  // `colors`, `coreShare` more puffs `coreSize` × as big down its middle in bright `core`, and toward its head
+  // (`front.from` of the way out on) `front.share` more glowing (`front.alpha`), `front.size` × as
+  // big, so it runs into its head as one), dust flung along it; its mist slows by `drag`. Spent, it stays `linger` s for a late parry.
+  star: {
+    size: 0.5, core: 0x05010c, rim: 0xa070ff, glint: 0xd0b0ff, spin: 2.5, swell: 0.7, halo: { color: 0x5a20b0, size: 3.2, alpha: 0.55 },
+    glintSize: { w: 1.9, h: 0.85, alpha: 0.6 },
+    burst: { drag: 1.6, linger: 0.35,
+      head: { puffs: 14, overlap: 3.4, inset: 0.3, width: 0.5, glow: 2.4, span: 1, color: 0xf2e8ff, alpha: 0.9, glowColor: 0x9a5cff, glowAlpha: 0.6, run: 0.45, fade: 0.35 },
+      pop: { flash: { time: 0.2, from: 1.2, to: 4.2, alpha: 1, color: 0xa070ff }, ring: { time: 0.26, from: 0.4, to: 4, alpha: 0.9, color: 0xb06bff }, shake: { duration: 0.22, strength: 0.2, frequency: 20 } },
+      puff: { count: 10, speed: [1, 3], size: [0.6, 1.1], life: [0.4, 0.7] },
+      nebula: { perUnit: 12, within: 0.92, from: 1, size: [0.45, 0.85], widen: 0.45, drift: [0.5, 2], scatter: 0.3, grow: 2, life: [0.45, 1], front: { share: 1.3, from: 0.8, size: 0.85, alpha: 0.55 },
+        dark: 0x0b0416, fade: 0x2a1050, alpha: 0.8, glowShare: 0.65, glowAlpha: 0.6, colors: [0x9a4cff, 0x6a6cff, 0xd05cff, 0xaa8cff],
+        coreShare: 0.35, coreSize: 0.55, core: 0xeadcff, coreAlpha: 0.6 },
+      dust: { count: 36, speed: 22, lifetime: 0.45, size: 0.26, coneDeg: 40, color: 0xe0c8ff } },
+    shatter: { count: 14, speed: 6, lifetime: 0.35, size: 0.26, coneDeg: 180, color: 0xc69bff },
+  },
+  // Its great hand (NihilGrasp): grown out from under its cloak on one side to `size`, drawn
+  // back to `back` (degrees round from its facing, `r` out), then swept across its front from
+  // `swing.from` to `swing.to`, `swing.r` out, the hand trailing `lag` degrees; a see-through
+  // smear trailing it (`smear`) over the last `trail` of its sweep, from its fingertips `depth`
+  // of the way to its wrist, fading behind (alpha × u^`falloff`, u 0 at its tail, 1 at the hand).
+  grasp: {
+    size: 2, emerge: 0.55, back: { deg: 128, r: 1.05 }, swing: { from: 118, to: -92, r: 1.3, lag: 16 },
+    smear: { color: 0x8a4cff, alpha: 0.42, life: 0.2, samples: 24, trail: 0.55, depth: 0.65, falloff: 1.6, tail: 0.15 },
+  },
+  deathSparks: { count: 26, speed: 7, lifetime: 0.55, size: 0.3, coneDeg: 180, color: 0xb57cff },
 };

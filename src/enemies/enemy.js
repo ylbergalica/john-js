@@ -30,6 +30,7 @@ import { CollapsarRig } from './collapsarRig.js';
 import { RevenantRig } from './revenantRig.js';
 import { CarillonRig } from './carillonRig.js';
 import { KatanaRig } from './roninRig.js';
+import { NihilRig } from './nihilRig.js';
 import { CentipedeRig } from './centipedeRig.js';
 import { StunMark } from './stunMark.js';
 import { AdrenalineOrb, ChaserCore } from '../game/pickups.js';
@@ -37,7 +38,7 @@ import { devFlags } from '../game/devFlags.js';
 import { closestOnHurtbox } from '../game/hurtbox.js';
 import { DamageCause } from '../game/damage.js';
 
-const RIGS = { maul: MaulerRig, blades: ShadeRig, tail: LemurRig, fists: BoxerRig, scimitar: CorsairRig, alembic: BlightRig, legs: WeaverRig, nova: NovaRig, shield: BulwarkRig, jet: JetRig, binary: BinaryRig, razor: RazorRig, guns: TyrantRig, eel: MorayRig, comet: CometRig, collapsar: CollapsarRig, revenant: RevenantRig, bell: CarillonRig, katana: KatanaRig, centipede: CentipedeRig };
+const RIGS = { maul: MaulerRig, blades: ShadeRig, tail: LemurRig, fists: BoxerRig, scimitar: CorsairRig, alembic: BlightRig, legs: WeaverRig, nova: NovaRig, shield: BulwarkRig, jet: JetRig, binary: BinaryRig, razor: RazorRig, guns: TyrantRig, eel: MorayRig, comet: CometRig, collapsar: CollapsarRig, revenant: RevenantRig, bell: CarillonRig, katana: KatanaRig, centipede: CentipedeRig, void: NihilRig };
 
 export class Enemy extends Entity {
   // twin: the second of a pair (a type with a `pair`), wearing its type's `twin` look.
@@ -50,6 +51,7 @@ export class Enemy extends Entity {
     this.body.rotation = this.body.prevRotation = Math.random() * TAU; // spawn facing anywhere
     this.health = this.type.maxHealth;
     this.isActing = false; // committed to an ability (wind-up through recovery)
+    this.holdAttacksUntil = -Infinity; // its AI starts no attack before then (an attack of its own still playing out)
     this.parryStunned = false; // set and cleared by the ability that was parried (see `stunned`)
     this.stunUntil = -Infinity; // stunned from outside (stun) until then
     this.flashUntil = -Infinity;
@@ -116,13 +118,13 @@ export class Enemy extends Entity {
     if (v.kind === 'sprite') {
       this.voidSprite = new Sprite(tex[v.void]);
       this.outline = new Sprite(tex[v.outline]);
-      this.stars = new StarField(v.void, v.size, v.sparkleCount);
+      this.stars = new StarField(v.void, v.size, v.sparkleCount, v.sparkleColor);
       for (const s of [this.voidSprite, this.outline]) {
         s.anchor.set(0.5);
         s.width = s.height = v.size;
       }
       this.view.addChild(this.voidSprite, this.stars.container, this.outline);
-      this.silhouette = { texture: tex[`${v.outline}_white`], width: v.size, height: v.size };
+      this.silhouette = { texture: tex[`${v.silhouette ?? v.outline}_white`], width: v.size, height: v.size };
     } else {
       const hex = this.hex = new Sprite(tex.hexFlat);
       hex.anchor.set(0.5);

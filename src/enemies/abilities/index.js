@@ -23,6 +23,7 @@ import { InhaleAbility, WellAbility, EjectaAbility } from './collapsar.js';
 import { AfterimageAbility, RevenantThrustAbility, RevenantCrossAbility, RevenantRecallAbility } from './revenant.js';
 import { PealAbility, TollAbility, DropAbility, EchoAbility } from './carillon.js';
 import { CentipedeCrawlAbility, CentipedeLungeAbility, CentipedeCoilAbility, CentipedeShedAbility, CentipedeAmbushAbility, CentipedeWhipAbility, CentipedeSpearAbility } from './centipede.js';
+import { NihilRiftAbility, NihilMaelstromAbility, NihilFlamesAbility, NihilStarsAbility, NihilGraspAbility } from './nihil.js';
 import { RoninIaiAbility, RoninStepAbility, RoninWhirlAbility, RoninOniAbility, RoninRiposteAbility } from './ronin.js';
 
 const TYPES = {
@@ -38,6 +39,7 @@ const TYPES = {
   peal: PealAbility, toll: TollAbility, bellDrop: DropAbility, echo: EchoAbility,
   roninIai: RoninIaiAbility, roninStep: RoninStepAbility, roninWhirl: RoninWhirlAbility, roninOni: RoninOniAbility, roninRiposte: RoninRiposteAbility,
   centipedeCrawl: CentipedeCrawlAbility, centipedeLunge: CentipedeLungeAbility, centipedeCoil: CentipedeCoilAbility, centipedeShed: CentipedeShedAbility, centipedeAmbush: CentipedeAmbushAbility, centipedeWhip: CentipedeWhipAbility, centipedeSpear: CentipedeSpearAbility,
+  nihilRift: NihilRiftAbility, nihilMaelstrom: NihilMaelstromAbility, nihilFlames: NihilFlamesAbility, nihilStars: NihilStarsAbility, nihilGrasp: NihilGraspAbility,
 };
 
 export function createAbility(enemy, data) {

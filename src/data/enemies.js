@@ -440,6 +440,31 @@ export const ENEMY_TYPES = {
       repeatWeight: 0.15,
       passives: [{ ability: 'CentipedeCrawl' }] },
   },
+  // The Nihil: a hooded cloak of the void covering it whole, dark purple, stars here and there in
+  // it (`sparkleColor`), a pale mask in the hood, its hem ragged, dark mist drifting off it; hands
+  // of mist forming at random spots round it as it drags itself along, and where it casts from
+  // (`rig`, see nihilRig.js). It opens a whirlpool and sinks into it, coming out of another by
+  // the player, wherever they are; casts a maelstrom where they stand; throws black fires that
+  // curl round after them; sets void stars orbiting them that burst at them one by one; and
+  // sweeps a great hand across its front.
+  nihil: {
+    name: 'Nihil', maxHealth: 1700, damage: 7, radius: 0.9, mass: 100, linearDamping: 1,
+    knockbackResistance: 0, knockbackMovementPause: 0.12,
+    minAdrenalineDrops: 3, maxAdrenalineDrops: 5, isChaser: true, flashDuration: 0.12, particleOffset: 0.1, hitColor: 0xb57cff, sfxPitch: 1,
+    navFootprint: 2,
+    visual: { kind: 'sprite', outline: 'nihil_idle', void: 'nihil_idle_void', silhouette: 'nihil_shape', size: 3.6, sparkleCount: 36, sparkleColor: 0xd8c8ff, rig: 'void' },
+    dying: { time: 2.2, sound: 'nihilDying' },
+    ai: { ...AI_DEFAULTS, aggroRange: 14, orbitRadius: 5.5, attackEngageRange: 9, moveSpeed: 3.4, orbitSpeed: 2.2, repositionSpeed: 2.4,
+      maxTurnSpeed: 5, turnSmoothTime: 0.12, decisionDelayRange: { x: 0.45, y: 0.9 }, repositionDurationRange: { x: 0.4, y: 1 }, recoverDuration: 0.4,
+      attacks: [
+        { ability: 'NihilMaelstrom', weight: 0.3 },
+        { ability: 'NihilFlames', weight: 0.3 },
+        { ability: 'NihilStars', weight: 0.22 },
+        { ability: 'NihilGrasp', weight: 0.9 },
+        { ability: 'NihilRift', weight: 0.16 },
+      ],
+      repeatWeight: 0.15 },
+  },
 };
 
 // Guardians lose patience as a floor drags on (src/game/guardianRage.js). A floor's fill

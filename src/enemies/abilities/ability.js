@@ -37,6 +37,7 @@ export class Ability {
   canExecute() {
     const e = this.enemy;
     if (e.isActing || e.stunned) return false;
+    if (this.world.time < e.holdAttacksUntil) return false; // something it set going is still playing out
     if (this.world.time < this.lastUseTime + this.data.cooldown) return false;
     return this.shouldExecute();
   }

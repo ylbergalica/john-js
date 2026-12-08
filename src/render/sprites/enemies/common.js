@@ -25,6 +25,7 @@ export const VOIDS = {
   jet: { core: '#3a1508', edge: '#080302', clouds: [['#e8702a', 0.22], ['#b0261c', 0.22]], seed: 97 },
   carillon: { core: '#2a1d0c', edge: '#07040a', clouds: [['#e0a040', 0.2], ['#6b3a10', 0.24], ['#7a5cff', 0.1]], seed: 137 },
   ronin: { core: '#0b0b0e', edge: '#020203', clouds: [], seed: 139 },
+  nihil: { core: '#1c0b33', edge: '#04010a', clouds: [['#7a3cff', 0.22], ['#3a0e6b', 0.28], ['#c04cff', 0.1]], seed: 149 },
   blight: { core: '#12300c', edge: '#030802', clouds: [['#6cc832', 0.26], ['#c8d82a', 0.12], ['#2a9a5a', 0.18]], seed: 73 },
 };
 

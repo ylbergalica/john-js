@@ -13,8 +13,9 @@ function twinkle(time, speed, phase) {
 }
 
 export class StarField {
-  // maskName: texture whose alpha defines the shape; size: rendered size in world units.
-  constructor(maskName, size, count) {
+  // maskName: texture whose alpha defines the shape; size: rendered size in world units; color:
+  // the stars' (VOID_SPARKLES' by default).
+  constructor(maskName, size, count, color = VS.color) {
     this.container = new Container();
     const mask = alphaMask(maskName);
     const rand = seededRandom(7331 + ++seedCounter * 7919);
@@ -27,7 +28,7 @@ export class StarField {
       if (mask.data[mx + my * mask.res] < 128) continue;
       const sprite = new Sprite(Texture.WHITE);
       sprite.anchor.set(0.5);
-      sprite.tint = VS.color;
+      sprite.tint = color;
       sprite.position.set((u - 0.5) * size, (v - 0.5) * size);
       sprite.rotation = rand() * TAU;
       this.container.addChild(sprite);

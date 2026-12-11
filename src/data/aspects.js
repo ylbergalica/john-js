@@ -84,11 +84,12 @@ export const ASPECTS = [
   {
     id: 'crescent', displayName: 'Cleave', tier: AspectTier.Gift, icon: 'cleave_icon', activatable: false, stat: AspectStat.Hits,
     quote: 'A system not based purely on strength is boring.',
-    description: 'Every third swing sends a flying slash forward.',
-    // Every everySwings-th swing, hit or miss, launches a slash along it, dealing attackShare of
+    description: 'Every third hit sends a flying slash forward.',
+    // Every everyHits-th swing to land on an enemy (one count a swing, however many it strikes;
+    // a miss changes nothing) launches a slash along it, dealing attackShare of
     // that swing's damage (2 for a plain one), whatever made it stronger or weaker (Exalted,
     // buffs, a charged swing, Zephyr's lighter ones...). The HUD fills its icon toward the next.
-    everySwings: 3, attackShare: 2, speed: 25, travelDistance: 6, spawnForwardOffset: 0.5, enemyKnockbackForce: 6,
+    everyHits: 3, attackShare: 2, speed: 25, travelDistance: 6, spawnForwardOffset: 0.5, enemyKnockbackForce: 6,
     hitboxDepth: 0.36178464 * 1.5, hitboxWidth: 1.765077 * 1.5, spriteSize: 2 * 1.5, alpha: 1,
     // The slash's trail (src/aspects/cleave.js): red motes shed from along its edge, `rate` a
     // second, coasting `forward` behind it and up to `spread` sideways, cooling to `fade`;

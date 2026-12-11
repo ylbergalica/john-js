@@ -25,10 +25,10 @@ Baseline used when comparing: about 2.9 sword hits a second at 1 damage while hi
 - **Black Rose (bug):** a pulse must go off on every swing that lands, with no two of the same kind on screen at once. Today it skips: only one pulse may be going at a time, and one counts as going until whatever it pushed stops moving (`live` in src/aspects/blackrose.js), which runs past the 0.35s between swings that land. Fix: a pulse only blocks the next while it's drawn, and it's drawn in 0.3s (`time` 0.4 → 0.3, striking halfway through as now), so it's gone before the next normal swing. Zephyr's flurry (a swing every 0.135s) still gets one about every 0.3s. Same rule for the implosion.
 
 - **Nebula:** the cloud still bursts ahead along the parry, but the parry streak grows it: for every level past the first it's thrown 0.5 further and is 0.3 bigger round (2.3 out and 2.5 round at a streak of 1, 4.3 and 3.7 at 5), and holds a star more every 2 levels (2, 2, 3, 3, 4). The stars coming home curve a little toward enemies near their path (only within about 1.5 tiles of it, each enemy struck once a star). Clouds linger 20s instead of 10s. The recall has no cooldown. At best (a full streak, every star landing) about +22/s.
+- **Cleave (Gift):** every 3rd *connecting* swing (each swing that lands on an enemy counts once, however many it strikes; a miss changes nothing) throws the slash, for 2 (`attackShare` of the swing).
 
 ## Leaning, to confirm
 
-- **Cleave (Gift):** every 3rd *connecting* hit (each swing that lands counts once, however many it strikes) instead of every 3rd swing. 2 damage, a share of the swing (`attackShare: 2`).
 - **Oracle Discs:** maybe 1 → 1.25 damage per strike. Its real strength is that every strike counts as a hit for Needle, Thunderclap, Bloodthirst and Gravebloom.
 
 

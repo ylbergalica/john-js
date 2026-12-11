@@ -1,5 +1,6 @@
-// Cleave: every few swings (everySwings), hit or miss, launch a slash that flies forward and
-// damages every enemy and prop it passes through once, for attackShare of that swing's damage. In flight it sheds a few
+// Cleave: every few swings that land on an enemy (everyHits; one count a swing, however many it
+// strikes, and a miss changes nothing) launch a slash that flies forward and damages every enemy
+// and prop it passes through once, for attackShare of that swing's damage. In flight it sheds a few
 // red motes from along its edge.
 import { Sprite } from 'pixi.js';
 import { Aspect } from './aspect.js';
@@ -17,15 +18,20 @@ const pick = ([min, max]) => randRange(min, max);
 export class CleaveAspect extends Aspect {
   constructor(player, data) {
     super(player, data);
-    this.count = 0; // swings toward the next slash
+    this.count = 0; // swings landed toward the next slash
+    this.counted = true; // the swing under way has counted already
     this.motes = new Plume(player.world.layers.fx, tex.glint, { drag: 4 });
   }
 
   // The HUD fills its icon toward the next slash.
-  get cooldownFraction() { return 1 - this.count / this.data.everySwings; }
+  get cooldownFraction() { return 1 - this.count / this.data.everyHits; }
 
-  onSwing() {
-    if (++this.count < this.data.everySwings) return;
+  beforeAttack() { this.counted = false; }
+
+  onHitEnemy() {
+    if (this.counted) return;
+    this.counted = true;
+    if (++this.count < this.data.everyHits) return;
     this.count = 0;
     const origin = { ...this.player.body.pos };
     let dir = this.player.swingFacing;
@@ -38,7 +44,7 @@ export class CleaveAspect extends Aspect {
     this.world.add(new CleaveSlash(this, origin.x + dir.x * o, origin.y + dir.y * o, dir, damage));
   }
 
-  refreshCooldown() { this.count = this.data.everySwings - 1; } // the next swing slashes
+  refreshCooldown() { this.count = this.data.everyHits - 1; } // the next swing to land slashes
 
   render(_alpha, dt) { this.motes.update(dt); }
 

@@ -1,5 +1,6 @@
 // Flash: blink toward the cursor, landing in a star of light that strikes whatever it
-// touches. Hits and parries shave time off the cooldown; a kill refreshes it.
+// touches. Hits and parries shave time off the cooldown; a kill refreshes it, its own star's
+// too, so a blink can chain from one wounded enemy to the next.
 import { Aspect } from './aspect.js';
 import { clamp01, clampLength, fromAngle } from '../engine/math.js';
 import { TeleportResolver } from '../level/teleport.js';
@@ -30,10 +31,11 @@ export class FlashAspect extends Aspect {
     const dest = this.resolver.findNearest(from, { x: from.x + off.x, y: from.y + off.y }, this.data.maxBlinkDistance);
     if (!dest) return false;
     body.teleport(dest.x, dest.y);
+    this.remaining = this.data.baseCooldown; // before the star, whose kills refresh it
     this.blinkFx(from, dest);
     this.star(dest);
     this.world.sound('flash');
-    this.remaining = this.data.baseCooldown;
+    this.player.aspects.onBlink();
     return true;
   }
 
@@ -97,10 +99,11 @@ export class FlashAspect extends Aspect {
     }
   }
 
-  // A hit or a parry shaves time off the cooldown; a kill (not by its own star) ends it.
+  // A hit or a parry shaves time off the cooldown; a kill, its own star's too, ends it.
   onHitEnemy() { this.reduce(); }
   onParry() { this.reduce(); }
   onEnemyKilled() { this.refreshCooldown(); }
+  get hearsOwnKills() { return true; }
   refreshCooldown() { this.remaining = 0; }
   reduce() { this.remaining = Math.max(0, this.remaining - this.data.cooldownReductionPerTrigger); }
 }

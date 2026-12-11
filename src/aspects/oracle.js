@@ -1,10 +1,11 @@
 // Oracle Discs: every parry throws a spinning ring of metal out of the player at the enemy nearest
 // them. It flies fast and turns instantly, straight for its target's centre, through walls; there
 // it strikes and ricochets on to the nearest enemy it hasn't struck yet, a few strikes in all, more
-// the higher the parry streak. With only one enemy about it's knocked off it, arcs back round and
-// strikes it again, over and over; with none new to go for it flies off, bouncing off walls and
-// striking whatever it passes through, for a while. Out of strikes or time, it flies on and fades
-// out. It spins so fast it blurs into one pale teal and glows; crimson while the player is Exalted.
+// the higher the parry streak. Having struck every enemy in reach with strikes to spare, it
+// starts over on them. With only one enemy about it's knocked off it, arcs back round and
+// strikes it again, over and over; with none to go for it flies off, bouncing off walls and
+// striking whatever it passes through, for a while. Out of strikes it roams like that one last
+// time, then flies on and fades out. It spins so fast it blurs into one pale teal and glows; crimson while the player is Exalted.
 import { Sprite } from 'pixi.js';
 import { Aspect } from './aspect.js';
 import { Entity } from '../game/entity.js';
@@ -58,9 +59,10 @@ class OracleDisc extends Entity {
     this.target = target;
     this.left = targets; // strikes it has left
     this.hits = 0; // strikes so far
-    this.struck = new Set(); // every enemy it's struck
+    this.struck = new Set(); // every enemy it's struck (since it last started over on them)
+    this.spent = false; // out of strikes, on its last roam
     this.touching = new Set(); // enemies it's passing through while roaming
-    this.mode = 'hunt'; // hunt: for its target | out: knocked off it | arc: curving back in | roam: nothing to go for
+    this.mode = 'hunt'; // hunt: for its target | out: knocked off it | arc: curving back in | roam: nothing to go for, or out of strikes
     this.modeUntil = 0; // when `out` turns back, or `roam` gives out
     this.side = 1; // the way an arc turns
     this.dir = { x: 1, y: 0 };
@@ -125,13 +127,19 @@ class OracleDisc extends Entity {
   }
 
   // Where to go next, with strikes left (`from`: the enemy it's just struck, and sits on): the
-  // nearest enemy in reach it hasn't struck yet; else, if only one enemy is in the fight (in reach
-  // of the player), back at that one, knocked off it first if it's just struck it; else off roaming. Out of strikes, it's done.
+  // nearest enemy in reach it hasn't struck yet, or, having struck them all, the nearest but the
+  // one it's on, starting over on them; else, if only one enemy is in the fight (in reach of the
+  // player), back at that one, knocked off it first if it's just struck it; else off roaming.
+  // Out of strikes, it roams one last time.
   choose(from = null) {
     const w = this.world;
-    if (this.left <= 0) { this.fade(); return; }
+    if (this.left <= 0) { this.roamOut(); return; }
     this.huntSince = w.time;
-    const fresh = this.aspect.nearest(this.pos, this.struck);
+    let fresh = this.aspect.nearest(this.pos, this.struck);
+    if (!fresh && this.struck.size) {
+      this.struck = new Set(from ? [from] : []);
+      fresh = this.aspect.nearest(this.pos, this.struck);
+    }
     if (fresh) {
       this.target = fresh;
       this.mode = 'hunt';
@@ -148,9 +156,20 @@ class OracleDisc extends Entity {
       return;
     }
     this.target = null;
-    if (this.mode === 'roam') return;
+    if (this.mode !== 'roam') this.startRoam();
+  }
+
+  // Out of strikes: off roaming one last time (nothing calls it back), then it fades.
+  roamOut() {
+    if (this.spent) return;
+    this.spent = true;
+    this.target = null;
+    this.startRoam();
+  }
+
+  startRoam() {
     this.mode = 'roam';
-    this.modeUntil = w.time + this.data.roam;
+    this.modeUntil = this.world.time + this.data.roam;
     // Whatever it's sitting on as it sets off isn't struck again until it's left it.
     const r = this.data.fx.size / 2;
     this.touching = new Set(this.world.enemies.filter((e) => alive(e) && hurtByCircle(e, this.pos.x, this.pos.y, r)));
@@ -209,13 +228,14 @@ class OracleDisc extends Entity {
     this.pos.y += this.dir.y * move;
   }
 
-  // No enemy to go for: bouncing off walls, striking every enemy it passes through (once each
-  // time through, whether it's struck it before or not), until its strikes or its time run out.
-  // An enemy it hasn't struck coming in reach sets it after that one, and only one enemy left in
-  // the fight sets it arcing in at that one.
+  // No enemy to go for, or out of strikes: bouncing off walls, striking every enemy it passes
+  // through (once each time through, whether it's struck it before or not), until its time runs
+  // out. With strikes left, an enemy it hasn't struck coming in reach sets it after that one,
+  // only one enemy left in the fight sets it arcing in at that one, and running out of strikes
+  // starts its last roam.
   roam(dt) {
     const w = this.world;
-    if (this.aspect.nearest(this.pos, this.struck) || this.aspect.fighting().length === 1) { this.choose(); return; }
+    if (!this.spent && (this.aspect.nearest(this.pos, this.struck) || this.aspect.fighting().length === 1)) { this.choose(); return; }
     this.roll(dt);
     const r = this.data.fx.size / 2;
     for (const e of w.enemies) {
@@ -223,7 +243,7 @@ class OracleDisc extends Entity {
       if (this.touching.has(e)) continue;
       this.touching.add(e);
       this.strike(e);
-      if (this.left <= 0) { this.fade(); return; }
+      if (this.left <= 0 && !this.spent) { this.roamOut(); return; }
     }
     if (w.time >= this.modeUntil) this.fade();
   }

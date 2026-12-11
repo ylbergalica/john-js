@@ -24,7 +24,7 @@ export class BlackRoseAspect extends Aspect {
   constructor(player, data) {
     super(player, data);
     this.landed = false; // this swing has set one off already
-    this.live = {}; // kind → the burst of that kind still going: one pulse and one implosion at most at a time
+    this.live = {}; // kind → the last burst of that kind: one pulse and one implosion on screen at most at a time
   }
 
   beforeAttack() { this.landed = false; }
@@ -38,9 +38,11 @@ export class BlackRoseAspect extends Aspect {
 
   onParry() { this.burst(TearKind.Implode); }
 
-  // Sets one off at the cursor, unless one of its kind is still going (struck and done driving).
+  // Sets one off at the cursor, unless one of its kind is still showing (for `time`; what it
+  // drives may still be moving after).
   burst(kind) {
-    if (this.live[kind] && !this.live[kind].dead) return;
+    const last = this.live[kind];
+    if (last && this.now - last.born < this.data.time) return;
     const at = this.player.cursorWorld();
     this.live[kind] = this.world.add(new RoseBurst(this, at, kind));
     this.world.sound(kind === TearKind.Pulse ? 'rosePulse' : 'roseImplode', at);

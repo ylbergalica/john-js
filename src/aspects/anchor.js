@@ -113,6 +113,7 @@ export class AnchorAspect extends Aspect {
       // Back in control the moment they land; the regrow is only for show.
       this.player.teleporting = false;
       this.player.intangible = false;
+      this.player.aspects.onBlink();
       this.teleport = { phase: 'grow', elapsed: 0, from: this.player.sizeScale, to: 1, duration: this.data.teleportRecoverTime };
     } else {
       this.endTeleport();

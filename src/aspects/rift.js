@@ -1,12 +1,12 @@
 // Rift: a successful parry unfolds blades on both sides of the player for a moment.
-// It cuts enemies and props alike, every one for full damage.
+// It cuts enemies and props alike, every one for full damage, more the higher the parry streak.
 // While out, the blades shed motes; both take the player's tint, so they burn red while Exalted.
 import { Sprite } from 'pixi.js';
 import { Aspect } from './aspect.js';
 import { ContactSet } from '../engine/physics.js';
 import { hurtByBox } from '../game/hurtbox.js';
 import { randRange } from '../engine/math.js';
-import { FX } from '../data/config.js';
+import { FX, PLAYER } from '../data/config.js';
 import { anims, tex } from '../render/assets.js';
 import { FrameAnim, Plume } from '../render/fx.js';
 
@@ -34,7 +34,8 @@ export class RiftAspect extends Aspect {
   }
 
   onParry() {
-    this.damage = this.data.damage * this.world.adrenaline.damageMultiplier;
+    const d = this.data, streak = Math.min(this.player.parryStreak, PLAYER.parry.comboMax);
+    this.damage = (d.damage + Math.max(0, streak - 1) * d.perStreak) * this.world.adrenaline.damageMultiplier;
     this.active = true;
     this.activeUntil = this.now + Math.max(0, this.data.activeTime);
     this.hiddenAt = Infinity;

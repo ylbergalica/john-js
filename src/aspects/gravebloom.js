@@ -164,7 +164,7 @@ class Bloom extends Entity {
     this.born = w.time;
     this.wiltAt = w.time + d.lifetime;
     this.armed = false; // ready to be struck
-    this.struck = null; // { source, round, angle? }: struck this step (all round if by another lotus)
+    this.struck = null; // { source, angle? }: struck this step
     this.setOffAt = Infinity; // when it's to burst all round, set off (not struck by the player)
     this.setOffFrom = 0;
     this.spent = false;
@@ -291,8 +291,11 @@ class Bloom extends Entity {
   }
 
   takeDamage(damage, _hitPoint, source, cause = null) {
-    if (!this.armed || this.spent || this.struck || damage <= 0) return;
-    this.struck = { source: { ...source }, round: cause === this.data.id };
+    if (damage <= 0) return;
+    // Caught in another lotus's burst: it bursts all round chainDelay later, so chains ripple out.
+    if (cause === this.data.id) { this.setOff(this.data.chainDelay); return; }
+    if (!this.armed || this.spent || this.struck) return;
+    this.struck = { source: { ...source } };
   }
 
   sap() {} // a burn doesn't set it off
@@ -318,8 +321,7 @@ class Bloom extends Entity {
     if (this.doomed && now >= this.born + d.doom.at) this.setOff(d.doom.delay);
     if (this.struck) {
       const s = this.struck.source;
-      if (this.struck.round) this.goOff(null);
-      else this.goOff(this.struck.angle ?? (dist(s, this.pos) > 1e-4 ? Math.atan2(this.pos.y - s.y, this.pos.x - s.x) : Math.random() * TAU));
+      this.goOff(this.struck.angle ?? (dist(s, this.pos) > 1e-4 ? Math.atan2(this.pos.y - s.y, this.pos.x - s.x) : Math.random() * TAU));
     } else if (now >= this.setOffAt) this.goOff(null);
     else if (now >= this.wiltAt) {
       this.wilting = true;

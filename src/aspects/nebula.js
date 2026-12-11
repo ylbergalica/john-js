@@ -6,7 +6,7 @@
 import { Container, Sprite } from 'pixi.js';
 import { Aspect } from './aspect.js';
 import { Entity } from '../game/entity.js';
-import { FIXED_DT } from '../data/config.js';
+import { FIXED_DT, PLAYER } from '../data/config.js';
 import { clamp, clamp01, deltaAngle, lerp, lerpColor, randRange, TAU } from '../engine/math.js';
 import { tex } from '../render/assets.js';
 import { Plume, Strand } from '../render/fx.js';
@@ -59,11 +59,15 @@ export class NebulaAspect extends Aspect {
   get available() { return this.resting.length > 0; }
   get counter() { const n = this.resting.length; return n > 0 ? n : null; }
 
+  // The cloud bursts out ahead along the parry; the higher the parry streak, the further out,
+  // the bigger, and the more stars it holds (perStreak).
   onParry() {
-    const p = this.player, f = p.parryFacing, d = this.data;
-    const at = { x: p.body.pos.x + f.x * d.reach, y: p.body.pos.y + f.y * d.reach };
+    const p = this.player, f = p.parryFacing, d = this.data, S = d.perStreak;
+    const up = Math.max(0, Math.min(p.parryStreak, PLAYER.parry.comboMax) - 1); // levels past the first
+    const reach = d.reach + up * S.reach, radius = d.radius + up * S.radius, stars = d.stars + Math.floor(up / S.starEvery);
+    const at = { x: p.body.pos.x + f.x * reach, y: p.body.pos.y + f.y * reach };
     const from = { x: p.body.pos.x + f.x * d.fx.burst.from, y: p.body.pos.y + f.y * d.fx.burst.from };
-    this.clouds.push(this.world.add(new NebulaCloud(this, at, from)));
+    this.clouds.push(this.world.add(new NebulaCloud(this, at, from, radius, stars)));
     this.world.sound('nebulaBurst', at);
     this.used();
   }
@@ -89,11 +93,13 @@ export class NebulaAspect extends Aspect {
 // striking everything it covers as it bursts, then hanging there churning until it fades or is
 // gathered into stars.
 class NebulaCloud extends Entity {
-  constructor(aspect, at, from) {
+  constructor(aspect, at, from, radius, stars) {
     const w = aspect.world, d = aspect.data, F = d.fx;
     super(w);
     this.aspect = aspect;
     this.data = d;
+    this.radius = radius;
+    this.starCount = stars;
     this.at = at;
     this.from = from;
     this.born = w.time;
@@ -105,7 +111,7 @@ class NebulaCloud extends Entity {
     // On the floor, under the bodies, so it hides none of them.
     this.view = new Container();
     w.layers.telegraphs.addChild(this.view);
-    const R = d.radius, P = F.puffs, G = F.glow, B = F.burst;
+    const R = radius, P = F.puffs, G = F.glow, B = F.burst, grow = radius / d.radius;
     const puff = (size, alpha, spread, add) => {
       const s = new Sprite({ texture: tex.mist, anchor: 0.5 });
       if (add) s.blendMode = 'add';
@@ -113,7 +119,7 @@ class NebulaCloud extends Entity {
       this.view.addChild(s);
       const r = R * spread * Math.sqrt(Math.random()), a = Math.random() * TAU;
       return {
-        s, add, r, a, size: pick(size), alpha: pick(alpha), rot: Math.random() * TAU, turn: randRange(-0.6, 0.6),
+        s, add, r, a, size: pick(size) * grow, alpha: pick(alpha), rot: Math.random() * TAU, turn: randRange(-0.6, 0.6),
         drift: randRange(-P.drift, P.drift), breathe: pick(P.breathe), phase: Math.random() * TAU, rate: randRange(0.4, 1.1),
         tint: lerpColor(this.palette.color, this.palette.shades[Math.floor(Math.random() * 3)], Math.random() * 0.6),
         // Its flight out of the parry: when it sets off, how long it takes, how far it bows aside.
@@ -139,7 +145,7 @@ class NebulaCloud extends Entity {
   // Bursting: everything it touches is struck and knocked away from the middle.
   strike() {
     this.burst = true;
-    const d = this.data, w = this.world, F = d.fx, B = F.burst, c = this.at, R = d.radius, pal = this.palette;
+    const d = this.data, w = this.world, F = d.fx, B = F.burst, c = this.at, R = this.radius, pal = this.palette;
     const damage = d.burst.damage * w.adrenaline.damageMultiplier;
     for (const t of targets(w)) {
       if (!hurtByCircle(t, c.x, c.y, R)) continue;
@@ -164,7 +170,7 @@ class NebulaCloud extends Entity {
   // Swirls in on itself into its stars, which fly home once it's gone.
   gather() {
     if (this.gathering || this.dead) return;
-    const w = this.world, d = this.data, R = d.radius, n = d.stars;
+    const w = this.world, d = this.data, R = this.radius, n = this.starCount;
     this.gathering = true;
     this.gatherAt = w.time;
     // Where each puff stands now: it swirls in from there.
@@ -174,7 +180,8 @@ class NebulaCloud extends Entity {
     this.stars = Array.from({ length: n }, (_, i) => {
       const a = turn + ((i + randRange(-0.15, 0.15)) / n) * TAU, r = R * randRange(0.2, 0.4);
       const at = { x: this.at.x + Math.cos(a) * r, y: this.at.y + Math.sin(a) * r };
-      return w.add(new NebulaStar(this.aspect, at, this.palette, w.time + d.gather.time, (i % 2 ? -1 : 1) * side));
+      const late = randRange(0, d.gather.late); // some linger, forming, before they set off
+      return w.add(new NebulaStar(this.aspect, at, this.palette, w.time + d.gather.time + late, w.time + late, (i % 2 ? -1 : 1) * side));
     });
     for (const p of this.puffs) {
       const from = p.from;
@@ -228,7 +235,7 @@ class NebulaCloud extends Entity {
     }
     // Dust twinkling inside it while it hangs there.
     if (!this.gathering && settled && fade > 0.3) {
-      const S = F.specks, R = d.radius * F.puffs.spread;
+      const S = F.specks, R = this.radius * F.puffs.spread;
       for (let i = Math.floor(S.rate * dt + Math.random()); i > 0; i--) {
         const r = R * Math.sqrt(Math.random()), a = Math.random() * TAU, v = pick(S.speed), va = Math.random() * TAU;
         this.aspect.specks.spawn({
@@ -242,13 +249,14 @@ class NebulaCloud extends Entity {
   dispose() { this.view.destroy({ children: true }); }
 }
 
-// A star gathered out of a cloud: it sets off for the player the moment the cloud starts drawing
-// in, forming out of the dust as it goes (fully by formedAt): straight at them, slow at first and
+// A star gathered out of a cloud: it sets off for the player at departAt (as the cloud starts
+// drawing in, or a moment after), forming out of the dust as it goes (fully by formedAt): straight
+// at them, slow at first and
 // speeding up ever faster, turning after them as they move at no more than
 // its turn rate (which climbs the longer it flies, so it always gets there). Its trail is the
 // way it actually came, its last trailTime of flight; once it's home the tail drains into them.
 class NebulaStar extends Entity {
-  constructor(aspect, at, palette, formedAt, side) {
+  constructor(aspect, at, palette, formedAt, departAt, side) {
     const w = aspect.world, d = aspect.data, F = d.fx;
     super(w);
     this.aspect = aspect;
@@ -258,6 +266,7 @@ class NebulaStar extends Entity {
     this.side = side; // which way its cloud swirls into it
     this.born = w.time;
     this.formedAt = formedAt;
+    this.departAt = departAt;
     this.launchAt = 0;
     this.flying = false;
     this.pos = { ...at };
@@ -293,6 +302,7 @@ class NebulaStar extends Entity {
 
   step(dt) {
     const w = this.world, S = this.data.star, to = this.player.body.pos;
+    if (w.time < this.departAt) return; // still forming where it gathered
     if (!this.flying) {
       this.flying = true;
       this.launchAt = w.time - dt;
@@ -302,8 +312,8 @@ class NebulaStar extends Entity {
     }
     if (!this.arrived) {
       const age = w.time - this.launchAt, speed = Math.min(S.maxSpeed, S.speed + S.surge * age * age);
-      const turn = (S.turn + S.turnGrow * age) * dt;
-      this.heading += clamp(deltaAngle(this.heading, Math.atan2(to.y - this.pos.y, to.x - this.pos.x)), -turn, turn);
+      const turn = (S.turn + S.turnGrow * age) * dt, aim = this.lure() ?? to;
+      this.heading += clamp(deltaAngle(this.heading, Math.atan2(aim.y - this.pos.y, aim.x - this.pos.x)), -turn, turn);
       this.prev = { ...this.pos };
       const step = speed * dt, left = Math.hypot(to.x - this.pos.x, to.y - this.pos.y);
       if (left <= step + this.player.body.radius || age >= S.maxTime) this.pos = { x: to.x, y: to.y };
@@ -315,6 +325,19 @@ class NebulaStar extends Entity {
     const keep = w.time - this.data.fx.trail - 2 * dt;
     while (this.trail.length > 2 && this.trail[1].t < keep) this.trail.shift();
     if (this.arrived && w.time - this.arrivedAt > this.data.fx.trail + dt) this.destroy();
+  }
+
+  // The enemy it curves toward on its way home: the nearest it hasn't struck within home.reach,
+  // ahead of it (once past, it's let go), or null.
+  lure() {
+    const H = this.data.star.home, hx = Math.cos(this.heading), hy = Math.sin(this.heading);
+    let best = null, bestD = H.reach;
+    for (const e of this.world.enemies) {
+      if (!alive(e) || e.untargetable || this.struck.has(e)) continue;
+      const q = e.closestPoint(this.pos), dx = q.x - this.pos.x, dy = q.y - this.pos.y, l = Math.hypot(dx, dy);
+      if (l < bestD && dx * hx + dy * hy > 0) { bestD = l; best = e.body.pos; }
+    }
+    return best;
   }
 
   // Everything it passes over from `a` to `b` is struck, once a flight.

@@ -19,7 +19,7 @@ export const AspectStat = {
   Hits: { counts: 'hits', label: 'Hits landed' },
   Bursts: { counts: 'uses', label: 'Blooms burst' },
   Fooled: { counts: 'tally', label: 'Enemies fooled' },
-  FeralTime: { counts: 'tally', label: 'Time at full fury', unit: 'seconds' },
+  BrinkTime: { counts: 'tally', label: 'Time on the brink', unit: 'seconds' },
   StunTime: { counts: 'tally', label: 'Stun dealt', unit: 'seconds' },
   BurnTime: { counts: 'tally', label: 'Burn dealt', unit: 'seconds' },
   Healed: { counts: 'tally', label: 'Life drained', unit: 'health' },
@@ -34,7 +34,7 @@ export const ASPECTS = [
     throwImpulse: 25, settleSpeedThreshold: 0.2, settleGraceTime: 0.25, retrievalRadius: 0.45,
     // The shockwave where you land stuns every enemy it sweeps over for stunTime, calling off
     // whatever it was about to do, and knocks it back.
-    teleportWindUpTime: 0.5, teleportRecoverTime: 0.5, windRadius: 5, windDuration: 1, windForce: 30, stunTime: 2.5,
+    teleportWindUpTime: 0.5, teleportRecoverTime: 0.5, windRadius: 5, windDuration: 1, windForce: 30, stunTime: 3,
     anchorMass: 1, anchorDamping: 5, anchorSize: 0.36 * 2, anchorRadius: 0.18,
     teleportDotScale: 0.08, windRingWidth: 0.45,
     // The look (src/aspects/anchor.js): blue light pinches in on you as you shrink away
@@ -84,10 +84,11 @@ export const ASPECTS = [
   {
     id: 'crescent', displayName: 'Cleave', tier: AspectTier.Gift, icon: 'cleave_icon', activatable: false, stat: AspectStat.Hits,
     quote: 'A system not based purely on strength is boring.',
-    description: 'Connecting a hit sends a flying slash forward.',
-    // The slash deals attackShare of the attack that launched it, whatever made that stronger or
-    // weaker (Exalted, buffs, a charged swing, Feral, Zephyr's lighter ones...).
-    attackShare: 0.5, speed: 25, travelDistance: 6, spawnForwardOffset: 0.5, enemyKnockbackForce: 6, cooldown: 0,
+    description: 'Every third swing sends a flying slash forward.',
+    // Every everySwings-th swing, hit or miss, launches a slash along it, dealing attackShare of
+    // that swing's damage (2 for a plain one), whatever made it stronger or weaker (Exalted,
+    // buffs, a charged swing, Zephyr's lighter ones...). The HUD fills its icon toward the next.
+    everySwings: 3, attackShare: 2, speed: 25, travelDistance: 6, spawnForwardOffset: 0.5, enemyKnockbackForce: 6,
     hitboxDepth: 0.36178464 * 1.5, hitboxWidth: 1.765077 * 1.5, spriteSize: 2 * 1.5, alpha: 1,
     // The slash's trail (src/aspects/cleave.js): red motes shed from along its edge, `rate` a
     // second, coasting `forward` behind it and up to `spread` sideways, cooling to `fade`;
@@ -134,7 +135,9 @@ export const ASPECTS = [
     id: 'rift', displayName: 'Rift', tier: AspectTier.Gift, icon: 'rift_icon', activatable: false, stat: AspectStat.Hits,
     quote: 'Compact violent solutions.',
     description: 'Connecting a parry unfolds damaging rift-blades on each side.',
-    activeTime: 1, damage: 1, enemyKnockbackForce: 5,
+    // Each enemy entering the blades takes `damage`, plus perStreak for every level of the parry
+    // streak past the first (1 up to 2 at the streak's cap of 5).
+    activeTime: 1, damage: 1, perStreak: 0.25, enemyKnockbackForce: 5,
     hitboxDepth: 0.6074743 * 0.8, hitboxWidth: 4.5242996 * 0.8, spriteW: 1 * 0.8, spriteH: 5 * 0.8,
     // Motes shed off the blades while they're out, in the player's tint (src/aspects/rift.js): `rate` a
     // second, drifting `outward` from the player and `back` from its facing, world units
@@ -150,7 +153,7 @@ export const ASPECTS = [
     // runs out, it carries on through it, up to lingerTime longer, so they're never left stuck in it.
     // hitRadius: how far out from the player's centre it cuts, swept along the dash (the body's
     // radius is 0.4).
-    damage: 1, enemyKnockbackForce: 5, hitRadius: 0.8, lingerTime: 0.15,
+    damage: 2, enemyKnockbackForce: 5, hitRadius: 0.8, lingerTime: 0.15,
     // The look (src/aspects/wraith.js): the body bursts into mist and a small black shard of it
     // pops out, white-hot at the tip, rimmed in the player's tint, pointing along the dash and
     // shedding black and white wisps and a few pale motes; as the dash ends the mist is drawn
@@ -233,8 +236,9 @@ export const ASPECTS = [
   {
     id: 'momentum', displayName: 'Momentum', tier: AspectTier.Gift, icon: 'momentum_icon', activatable: false, stat: AspectStat.Uses,
     quote: 'Never let them see you stop.',
-    description: 'Strikes during a dash are empowered.',
-    // Charged the moment a dash starts, until `window` seconds after it ends; the next swing to
+    description: 'Your next strike after a dash or blink is empowered.',
+    // Charged the moment a dash starts or a blink lands (Flash, Anchor, Predator), until `window`
+    // seconds after the dash ends or the blink; the next swing to
     // land on an enemy or a prop strikes everything it hits for `multiplier` times the damage
     // (src/aspects/momentum.js). A swing started while charged counts even if it lands later.
     multiplier: 2.5, window: 0.5,
@@ -311,8 +315,8 @@ export const ASPECTS = [
     },
   },
   {
-    id: 'cornered', displayName: 'Feral', tier: AspectTier.Gift, icon: 'feral_icon', activatable: false, stat: AspectStat.FeralTime,
-    quote: 'Nothing fights like a cornered cat.',
+    id: 'cornered', displayName: 'Last Dance', tier: AspectTier.Gift, icon: 'last_dance_icon', activatable: false, stat: AspectStat.BrinkTime,
+    quote: 'Broken, but still beating.',
     description: 'The lower your health, the harder you hit.',
     // Every bit of damage the player deals, whatever deals it, grows with the health they've
     // lost, from 1x at full up to `multiplier` at `threshold` of their health and below
@@ -457,7 +461,7 @@ export const ASPECTS = [
     // taking `burn` damage more in all, a little every step. Catching again hits again and starts
     // the burn over; the burn itself isn't a hit: no flinch, flash or knockback, so it
     // interrupts nothing, and nothing that counts hits counts it.
-    length: 2.8, catchDamage: 1, burn: 12, burnTime: 5, bodyReach: 0.2,
+    length: 3.4, catchDamage: 1, burn: 12, burnTime: 3, bodyReach: 0.2,
     openTime: 0.07, flapAt: 0.03, flapTime: 0.18, flapEase: [0.3, 0.15], flapDeg: 35, bendDeg: 80,
     foldTime: 0.17, foldEase: [0.15, 0.3], foldDeg: 30, foldBendDeg: 40, foldScale: 0.7, fadeAt: 0.36, fadeTime: 0.12, burnUntil: 0.5,
     // The look (src/aspects/phoenix.js): nothing but fire in the shape of wings. Each is a
@@ -517,9 +521,10 @@ export const ASPECTS = [
     // out from its centre it can be struck (a little past its petals).
     doom: { at: 0.75, delay: 0.12 },
     pain: { hits: 5, reach: 2 },
-    lifetime: 20, wiltTime: 0.8, armTime: 0.4, radius: 0.3, nearby: 2.5, delay: 0.12,
+    // Caught in another's burst, a lotus bursts all round chainDelay later.
+    lifetime: 20, wiltTime: 0.8, armTime: 0.4, radius: 0.3, nearby: 2.5, delay: 0.12, chainDelay: 0.2,
     cone: { damage: 5, enemyKnockbackForce: 8, halfDeg: 50, from: 0.4, range: 5.5, time: 0.4 },
-    ring: { damage: 4, enemyKnockbackForce: 6, from: 0.3, range: 4.2, time: 0.4 },
+    ring: { damage: 5, enemyKnockbackForce: 6, from: 0.3, range: 4.2, time: 0.4 },
     // The look: a small pale lotus (about half the player's size), pink at its petal tips and
     // white within round a pale green seed pod, see-through, breathing and swaying a little
     // under a soft pink glow and shedding motes (pink, white and a little green). It blooms out of
@@ -578,20 +583,23 @@ export const ASPECTS = [
   {
     id: 'warding', displayName: 'Warding Amulet', tier: AspectTier.Prestige, icon: 'warding_icon', activatable: false, stat: AspectStat.Uses,
     quote: 'Strike true, and be spared.',
-    description: 'Land consecutive attacks to gain protection.',
-    // Every everyAttacks swings in a row that land on an enemy (one count a swing, however many
-    // it strikes) give the player a ward, the one props drop (BUFFS.ward), stacking with any
-    // held, unless they already hold maxWards or more (src/aspects/warding.js); a swing that
-    // strikes no enemy loses the count. The HUD fills its icon toward the next one.
-    everyAttacks: 8, maxWards: 3,
+    description: 'Keep hurting enemies up close to gain protection.',
+    // Every everyHits times the player damages an enemy within `reach` of their centre (any
+    // damage: swings, parries, aspects; each enemy struck counts once) gives them a ward, the
+    // one props drop (BUFFS.ward), stacking with any held, unless they already hold maxWards or
+    // more (src/aspects/warding.js). comboTime without one loses the count. The HUD fills its
+    // icon toward the next one.
+    everyHits: 6, reach: 2, comboTime: 5, maxWards: 3,
   },
   {
     id: 'bloodthirst', displayName: 'Bloodthirst', tier: AspectTier.Prestige, icon: 'bloodthirst_icon', activatable: false, stat: AspectStat.Healed,
     quote: 'Every wound a mouthful.',
     description: 'Draw life from every wound you deal.',
-    // Every hit on an enemy (any damage dealt but a burn's) heals the player `heal`
-    // (src/aspects/bloodthirst.js), once the mist it draws out reaches them.
-    heal: 0.1,
+    // Every hit on an enemy (any damage dealt but a burn's) heals the player a share of its
+    // damage (src/aspects/bloodthirst.js), once the mist it draws out reaches them: steal.share,
+    // or steal.exalted while Exalted (which deals 10x), for an enemy within steal.near of their
+    // centre, falling off evenly to farShare of that at steal.far and beyond. No cap.
+    steal: { share: 0.05, exalted: 0.01, near: 2, far: 10, farShare: 0.2 },
     // The look: faint red mist. Each hit draws `count` lines of it out of the enemy (no more
     // than `max` about at once), each setting off `delay` after the hit and taking `time`
     // to run in to the player, its trail `trail` of its length long, rushing in faster as it
@@ -709,6 +717,8 @@ export const ASPECTS = [
     // it strikes it and ricochets on to the live enemy nearest it that it hasn't struck yet,
     // within `reach`. It has `targets` strikes in all, plus perStreak for every level of the
     // parry streak past the first. If its target dies on the way it picks the next the same way.
+    // Having struck every enemy in reach with strikes to spare, it forgets them and starts over
+    // (on the nearest but the one it's just struck).
     // With no enemy it hasn't struck in reach:
     // - only one enemy in the fight (in reach of the player): it's knocked off that one in a random direction, flies on
     //   (bouncing off walls) for arc.out, then swings back round, either way, at arc.turnRate
@@ -717,8 +727,9 @@ export const ASPECTS = [
     //   every enemy it passes through (once each time through, struck before or not), and
     //   setting off after any enemy it hasn't struck that comes in reach, or arcing in at the
     //   only enemy left in the fight.
-    // Out of strikes, or roamed out, it flies on and fades out; it gives up after `lifetime`
-    // going for a target without reaching it.
+    // Out of strikes, it roams like that one last time, for `roam` seconds (nothing calls it
+    // back); roamed out, it flies on and fades out. It gives up after `lifetime` going for a
+    // target without reaching it.
     damage: 1, enemyKnockbackForce: 4, targets: 5, perStreak: 1, speed: 21, reach: 13, lifetime: 3, roam: 5,
     arc: { out: 0.1, turnRate: 20 },
     // The look: a disc almost the player's size, a thin ring of white metal (its hole 70% of its
@@ -772,7 +783,7 @@ export const ASPECTS = [
     // gives up after maxTime. A Moray in its wall and anything rooted (a spawner) are stunned or
     // caught but stay put. The run summary counts the seconds of stun it dealt.
     cooldown: 6,
-    web: { angleDeg: 70, reach: 5.5, strands: 7, max: 14, damage: 0, stun: 2, pull: 10, gap: 0.9, force: 220, maxSpeed: 24, maxTime: 1.1, delay: 0.05 },
+    web: { angleDeg: 70, reach: 5.5, strands: 7, max: 14, damage: 0, stun: 3, pull: 10, gap: 0.9, force: 220, maxSpeed: 24, maxTime: 1.1, delay: 0.05 },
     strand: { speed: 42, slow: 0.55, turn: 16, weave: 0.35, points: 16, retract: 30, hold: 0.12, head: 0.12, whip: 0.035 },
     reel: {
       window: 0.7, damage: 5, strikeDelay: 0.2, stun: 3.5, pull: 10, gap: 0.12, force: 300, maxSpeed: 32, maxTime: 1.3,
@@ -847,10 +858,11 @@ export const ASPECTS = [
     //   and dragging whatever it strikes `fill` of the way into the centre over its moveTime.
     // How far a body is moved is scaled by its knockback resistance, and for anything heavier
     // than `heavy` by heavy / its mass (so guardians barely budge, and the spawner not at all).
-    // Only one of each goes at a time: while a pulse (or an implosion) is still going, from setting
-    // off until whatever it moves has stopped, another of the same kind is not set off. World
-    // units and seconds.
-    radius: 3, time: 0.4, strikeAt: 0.2, heavy: 6,
+    // Only one of each shows at a time: while a pulse (or an implosion) is still showing, for
+    // `time`, another of the same kind is not set off. `time` is under the 0.35s between swings
+    // that land, so every one of those pulses; Zephyr's flurry about every 0.3s. World units
+    // and seconds.
+    radius: 3, time: 0.3, strikeAt: 0.15, heavy: 6,
     // It takes the player over (AspectController.identity): their swings and parry go black,
     // a faint white `glow` under them (blurred `blur` screen pixels) so they show on black
     // floors, fading as Exalted turns them red; every red of Exalted deepens `exaltedDarken` of
@@ -893,13 +905,20 @@ export const ASPECTS = [
     // passes within star.radius for star.damage (twice the burst's), once a flight, through walls.
     // Its stars set off straight at the player the moment it starts drawing in, at star.speed,
     // speeding up ever faster (`surge` times the square of how long it's flown) to maxSpeed, and turns after them as they move at no more than `turn` radians a second, plus
-    // turnGrow more for every second it's flown (so it can't circle them forever). After maxTime
-    // it's home whatever.
-    reach: 2.3, radius: 2.5, lifetime: 10,
+    // turnGrow more for every second it's flown (so it can't circle them forever). On the way it
+    // curves toward any enemy it hasn't struck within star.home.reach ahead of it, at the same
+    // turn rate. After maxTime it's home whatever.
+    // The higher the parry streak, the bigger the cloud: for every level past the first it's
+    // thrown perStreak.reach further, perStreak.radius bigger round, and holds a star more every
+    // starEvery levels (2, 2, 3, 3, 4 stars up to the streak's cap of 5).
+    reach: 2.3, radius: 2.5, lifetime: 20,
+    perStreak: { reach: 0.5, radius: 0.3, starEvery: 2 },
     burst: { damage: 5, enemyKnockbackForce: 7 },
     stars: 2,
-    gather: { time: 0.3 },
-    star: { damage: 10, enemyKnockbackForce: 5, radius: 0.5, speed: 2, surge: 170, maxSpeed: 44, turn: 5, turnGrow: 16, maxTime: 2.5 },
+    // Each star sets off up to gather.late after the cloud starts drawing in, at random, forming
+    // there meanwhile.
+    gather: { time: 0.3, late: 0.5 },
+    star: { damage: 10, enemyKnockbackForce: 5, radius: 0.5, speed: 1, surge: 60, maxSpeed: 44, turn: 5, turnGrow: 16, maxTime: 2.5, home: { reach: 1.5 } },
     // The look. Each cloud takes one vivid colour at random as it bursts (`colors`: any hue, at
     // `saturation` and `lightness`, its puffs shading toward hues `shift` degrees either side and
     // toward a `light` one; never dark, grey or white; warm.boost thicker toward warm.hue, within

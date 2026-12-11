@@ -1627,13 +1627,13 @@ const SOUNDS = {
     noise(v, { freq: 450, to: 1400, q: 0.7, dur: 0.2, vol: 0.2, attack: 0.07 });
     noise(v, { filter: 'highpass', freq: 2400, to: 1600, at: 0.02, dur: 0.16, vol: 0.04, attack: 0.05 });
   },
-  // Cleave: a low, dark whoosh under a thin edge of air, a faint blade ring and a soft thump,
-  // kept quiet since it rides on top of every hit.
+  // Cleave: a light blade cutting the air, quiet since it comes every third swing: a soft
+  // whoosh sweeping up, a thin metallic shimmer over it and the faintest sing of steel, all
+  // easing in so nothing in it strikes or clanks.
   cleave(v) {
-    noise(v, { freq: 1500, to: 360, q: 1.6, dur: 0.2, vol: 0.14, attack: 0.012 });
-    noise(v, { filter: 'highpass', freq: 5200, to: 2800, dur: 0.07, vol: 0.035 });
-    tone(v, { type: 'triangle', freq: 740, to: 680, at: 0.01, dur: 0.16, vol: 0.022, attack: 0.006 });
-    tone(v, { freq: 150, to: 80, dur: 0.11, vol: 0.05 });
+    noise(v, { freq: 900, to: 2400, q: 1.1, dur: 0.22, vol: 0.07, attack: 0.04 });
+    noise(v, { freq: 5200, to: 6800, q: 3, dur: 0.18, vol: 0.016, attack: 0.05 });
+    tone(v, { freq: 2093, to: 2200, dur: 0.2, vol: 0.006, attack: 0.05 });
   },
   rift(v) {
     noise(v, { filter: 'highpass', freq: 1500, to: 6000, dur: 0.3, vol: 0.18, attack: 0.02 });
@@ -1664,14 +1664,19 @@ const SOUNDS = {
     noise(v, { freq: 2400, to: 700, q: 0.7, dur: 0.2, vol: 0.08, attack: 0.01 });
     tone(v, { type: 'triangle', freq: 1400, to: 700, dur: 0.22, vol: 0.025 });
   },
-  // Feral: driven to the brink, a sharp hiss over a low rattling growl and two heavy heartbeats.
-  feral(v) {
-    noise(v, { filter: 'highpass', freq: 2600, to: 5200, dur: 0.38, vol: 0.14, attack: 0.012 });
-    noise(v, { freq: 3400, to: 2200, q: 1.4, dur: 0.3, vol: 0.08, attack: 0.02 });
-    const growl = tone(v, { type: 'sawtooth', freq: 95, to: 70, dur: 0.45, vol: 0.06, attack: 0.03 });
-    lfo(v, growl.frequency, { rate: 26, depth: 14, dur: 0.45 });
-    tone(v, { freq: 62, to: 38, dur: 0.16, vol: 0.4 });
-    tone(v, { freq: 56, to: 36, at: 0.2, dur: 0.14, vol: 0.28 });
+  // Last Dance: driven to the brink, the ruby heart cracks with a bright snap and glassy
+  // pings, two heavy heartbeats thud through it, and a low open fifth swells up under them,
+  // rising a little as it holds, with a soft high note on top: broken, still going.
+  lastDance(v) {
+    noise(v, { filter: 'highpass', freq: 3800, to: 2400, dur: 0.12, vol: 0.12, attack: 0.002 });
+    tone(v, { type: 'triangle', freq: 2637, to: 2490, dur: 0.35, vol: 0.05, attack: 0.002 });
+    tone(v, { type: 'triangle', freq: 3520, to: 3320, at: 0.03, dur: 0.28, vol: 0.035, attack: 0.002 });
+    tinkles(v, 4, { at: 0.05, spread: 0.3, vol: 0.025 });
+    tone(v, { freq: 62, to: 38, at: 0.06, dur: 0.16, vol: 0.4 });
+    tone(v, { freq: 56, to: 36, at: 0.26, dur: 0.14, vol: 0.28 });
+    tone(v, { type: 'triangle', freq: 110, to: 117, dur: 1, vol: 0.07, attack: 0.3 });
+    tone(v, { type: 'triangle', freq: 165, to: 175, dur: 1, vol: 0.05, attack: 0.35 });
+    tone(v, { freq: 659, to: 698, at: 0.3, dur: 0.7, vol: 0.025, attack: 0.2 });
   },
   // Gravebloom: a lotus opens with a faint breath and two soft glassy notes, kept quiet since
   // every kill leaves one. It bursts with a soft round thump, a swell of breathy air rushing

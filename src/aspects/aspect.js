@@ -37,12 +37,14 @@ export class Aspect {
   beforeAttack() {}
   onSwing() {} // a swing has just started, its look shown (Player.tryStartAttack)
   onDash(_dir) {} // the player set off on a dash along unit `dir`
+  onBlink() {} // the player blinked or teleported (an aspect moved them: Flash, Anchor, Predator)
   onHitEnemy(_enemy, _hitPoint) {} // the player's attack landed
   onHitProp(_prop, _hitPoint) {} // the player's attack landed on a prop (a crate and the like)
   // Any damage or kill, with its cause (a DamageCause or an aspect id). The controller
-  // never sends an aspect its own hits.
+  // never sends an aspect its own hits, nor its own kills unless it hearsOwnKills.
   onEnemyDamaged(_enemy, _damage, _cause) {}
   onEnemyKilled(_enemy, _cause) {}
+  get hearsOwnKills() { return false; }
   onParry(_attack) {} // the player parried `attack` (the first connect of a parry)
   refreshCooldown() {}
   // What it carries to the next floor's player (the player is rebuilt each floor): anything

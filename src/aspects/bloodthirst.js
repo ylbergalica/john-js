@@ -1,4 +1,5 @@
-// Bloodthirst: every hit on an enemy draws a little life out of it into the player.
+// Bloodthirst: every hit on an enemy draws a share of its damage out of it into the player as
+// life, less the further off it is.
 // It comes over as faint red mist: lines of it wander out of the enemy struck and curl in to
 // the player, who's healed as the first of them reaches them.
 import { Container } from 'pixi.js';
@@ -21,8 +22,10 @@ export class BloodthirstAspect extends Aspect {
   }
 
   // Any hit at all (a burn's isn't one) heals, over the mist.
-  onEnemyDamaged(enemy) {
-    const d = this.data, heal = d.heal;
+  onEnemyDamaged(enemy, damage) {
+    const d = this.data, S = d.steal, p = this.player.body.pos, q = enemy.closestPoint(p);
+    const far = clamp01((Math.hypot(q.x - p.x, q.y - p.y) - S.near) / (S.far - S.near));
+    const heal = damage * (this.world.adrenaline.isExalted ? S.exalted : S.share) * lerp(1, S.farShare, far);
     const F = d.fx, from = { ...enemy.body.pos };
     const L = F.lines, room = Math.max(0, L.max - this.drains.reduce((n, dr) => n + dr.wisps.length, 0));
     const wisps = this.wispsFor(enemy, Math.min(room, Math.round(pick(L.count))));

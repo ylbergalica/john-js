@@ -85,5 +85,8 @@ export const HUD = {
   pixelsPerAdrenalinePoint: 7,
   cooldownOverlay: 'rgba(0,0,0,0.5)',
   cooldownEaseRate: 10, // how fast an aspect icon's overlay eases down as it fills (exponential, per second)
+  // An aspect icon beating (Aspect.iconBeat, 0 to 1): swelling up to `swell` bigger on a beat, a
+  // glow of `color` `glow` pixels round it.
+  iconBeat: { swell: 0.16, glow: 14, color: '255, 50, 60' },
   tooltipHoverDelay: 0.25,
 };

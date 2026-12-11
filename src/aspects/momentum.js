@@ -1,6 +1,7 @@
-// Momentum: setting off on a dash charges the player's next swing to land on anything (an enemy
-// or a prop), which deals `multiplier` times the damage to everything it strikes. The charge
-// lasts until `window` seconds after the dash ends (a swing started by then still counts).
+// Momentum: setting off on a dash, or blinking (Flash, Anchor, Predator), charges the player's
+// next swing to land on anything (an enemy or a prop), which deals `multiplier` times the damage
+// to everything it strikes. The charge lasts until `window` seconds after the dash ends or the
+// blink lands (a swing started by then still counts).
 // While charged the player sheds embers, and a charged swing that lands on an enemy is shown
 // as an empowered chop (CHOP, src/render/sprites/combat.js): the swings' white blade, thicker and brighter, brought down
 // from over a shoulder onto the far edge of the swing's reach, slamming there in a flash and
@@ -45,6 +46,11 @@ export class MomentumAspect extends Aspect {
   onDash() {
     this.charged = true;
     this.chargedUntil = this.player.dashEndsAt + this.data.window;
+  }
+
+  onBlink() {
+    this.charged = true;
+    this.chargedUntil = Math.max(this.chargedUntil, this.now + this.data.window);
   }
 
   // The charge runs out `window` after the dash, unless a swing it empowered is still going.

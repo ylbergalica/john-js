@@ -26,6 +26,7 @@ export class PredatorAspect extends Aspect {
     this.blinkFx(from, dest);
     this.used();
     this.world.sound('predator', null, { jitter: 0.05 });
+    player.aspects.onBlink();
   }
 
   // Where the player left, a few glints and a little mist blown back the way they came; where

@@ -1,4 +1,4 @@
-// Feral (code name Cornered Cat): every bit of damage the player deals grows with the health
+// Last Dance (once Feral; code name Cornered Cat): every bit of damage the player deals grows with the health
 // they've lost, up to `multiplier` at `threshold` of their health and below. At that height
 // they burn with a dark red light, swelling with a heartbeat, motes of it drifting off them;
 // driven there, it flares up in a flash, a ring and a spray of sparks with a hiss.
@@ -45,6 +45,8 @@ export class CorneredAspect extends Aspect {
   // The HUD fills its icon as health is lost, full at the threshold.
   get cooldownFraction() { return 1 - this.fury; }
   get available() { return this.raging; }
+  // Its HUD icon beats with the player's light while it's at its height.
+  get iconBeat() { return this.raging ? this.heartbeat(this.now - this.enteredAt) : 0; }
 
   step(dt) {
     const p = this.player, raging = !p.death && this.fury >= 1;
@@ -56,7 +58,7 @@ export class CorneredAspect extends Aspect {
     // Arriving on a floor already this low, it's just there as the player appears.
     if (p.hidden) return;
     this.used();
-    this.world.sound('feral', p.body.pos);
+    this.world.sound('lastDance', p.body.pos);
     this.enterFx();
   }
 

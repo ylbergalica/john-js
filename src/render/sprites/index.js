@@ -46,7 +46,7 @@ import { ASTRAL_EXALTED, astralBlade, astralIcon } from './aspects/astral.js';
 import { needleIcon } from './aspects/needle.js';
 import { momentumIcon } from './aspects/momentum.js';
 import { afterimageIcon } from './aspects/afterimage.js';
-import { feralIcon } from './aspects/feral.js';
+import { lastDanceIcon } from './aspects/lastDance.js';
 import { LOTUS_RINGS, bloomOuter, bloomInner, lotusPetalSprite, bloomWisp, lotusCore, bloomWave, bloomPetal, gravebloomIcon } from './aspects/gravebloom.js';
 import { wardingIcon } from './aspects/warding.js';
 import { bloodthirstIcon } from './aspects/bloodthirst.js';
@@ -214,7 +214,7 @@ export function icons() {
     needle_icon: needleIcon(),
     momentum_icon: momentumIcon(),
     afterimage_icon: afterimageIcon(),
-    feral_icon: feralIcon(),
+    last_dance_icon: lastDanceIcon(),
     gravebloom_icon: gravebloomIcon(),
     warding_icon: wardingIcon(),
     bloodthirst_icon: bloodthirstIcon(),

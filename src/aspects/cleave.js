@@ -1,5 +1,5 @@
-// Cleave: each melee hit launches a slash that flies forward and damages every enemy and prop it
-// passes through once, for a share (attackShare) of that hit's damage. In flight it sheds a few
+// Cleave: every few swings (everySwings), hit or miss, launch a slash that flies forward and
+// damages every enemy and prop it passes through once, for attackShare of that swing's damage. In flight it sheds a few
 // red motes from along its edge.
 import { Sprite } from 'pixi.js';
 import { Aspect } from './aspect.js';
@@ -17,30 +17,28 @@ const pick = ([min, max]) => randRange(min, max);
 export class CleaveAspect extends Aspect {
   constructor(player, data) {
     super(player, data);
-    this.readyAt = 0;
+    this.count = 0; // swings toward the next slash
     this.motes = new Plume(player.world.layers.fx, tex.glint, { drag: 4 });
   }
 
-  get cooldownFraction() {
-    return this.data.cooldown > 0 ? clamp01((this.readyAt - this.now) / this.data.cooldown) : 0;
-  }
+  // The HUD fills its icon toward the next slash.
+  get cooldownFraction() { return 1 - this.count / this.data.everySwings; }
 
-  onHitEnemy(_enemy, hitPoint) {
-    if (this.now < this.readyAt) return;
+  onSwing() {
+    if (++this.count < this.data.everySwings) return;
+    this.count = 0;
     const origin = { ...this.player.body.pos };
     let dir = this.player.swingFacing;
-    if (dir.x * dir.x + dir.y * dir.y <= 0.0001) dir = { x: hitPoint.x - origin.x, y: hitPoint.y - origin.y };
     if (dir.x * dir.x + dir.y * dir.y <= 0.0001) return;
     dir = norm(dir);
-    const damage = this.player.attackDamage * this.data.attackShare; // a share of the hit that launched it, as strong or weak as that was
+    const damage = this.player.attackDamage * this.data.attackShare; // as strong or weak as the swing that launched it
     const o = this.data.spawnForwardOffset;
     this.used();
     this.world.sound('cleave');
     this.world.add(new CleaveSlash(this, origin.x + dir.x * o, origin.y + dir.y * o, dir, damage));
-    this.readyAt = this.now + Math.max(0, this.data.cooldown);
   }
 
-  refreshCooldown() { this.readyAt = 0; }
+  refreshCooldown() { this.count = this.data.everySwings - 1; } // the next swing slashes
 
   render(_alpha, dt) { this.motes.update(dt); }
 

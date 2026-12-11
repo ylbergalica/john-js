@@ -313,16 +313,17 @@ export class Hud {
       this.iconsFor = aspects;
       this.iconSlots = aspects.map((aspect) => {
         const overlay = h('div', { class: 'cd' });
+        const img = h('img', { src: iconUrls[aspect.data.icon], alt: aspect.data.displayName });
         const count = h('span', { class: 'count' });
         const key = aspect.data.activatable ? keycap('') : null;
         const el = h('div', { class: 'aspect-icon' },
-          h('img', { src: iconUrls[aspect.data.icon], alt: aspect.data.displayName }),
+          img,
           overlay,
           readyFx(),
           count,
           key,
         );
-        return { el, overlay, count, key, action: `slot${aspect.slot + 1}`, counter: null, cooling: false, shown: 0, procs: aspect.procs };
+        return { el, img, overlay, count, key, action: `slot${aspect.slot + 1}`, counter: null, cooling: false, shown: 0, procs: aspect.procs };
       });
       this.icons.replaceChildren(...this.iconSlots.map((s) => s.el));
     }
@@ -342,6 +343,10 @@ export class Hud {
         slot.procs = aspect.procs;
         replay(slot.el, 'used');
       }
+      // Beating, for an aspect that does (Aspect.iconBeat).
+      const beat = aspect.iconBeat ?? 0, B = HUD.iconBeat;
+      this.dom.set(slot.img, 'transform', beat > 0.01 ? `scale(${(1 + B.swell * beat).toFixed(3)})` : '');
+      this.dom.set(slot.img, 'filter', beat > 0.01 ? `drop-shadow(0 0 ${(B.glow * beat).toFixed(1)}px rgba(${B.color}, ${beat.toFixed(2)}))` : '');
       this.dom.set(slot.overlay, 'background', pct > 0 ? `conic-gradient(${HUD.cooldownOverlay} ${pct}%, transparent ${pct}%)` : 'none');
       // Its counter, popping as it climbs.
       const counter = aspect.counter;

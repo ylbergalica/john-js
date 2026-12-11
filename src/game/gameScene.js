@@ -135,7 +135,9 @@ export class GameScene {
       else this.togglePause();
     } else if (this.paused) {
       // the pause menu takes no other keys
-    } else if (e.code === 'Backquote' && this.devMenu) {
+    } else if (this.devMenu && (e.code === 'Backquote' || e.code === 'IntlBackslash' || e.key === '`')) {
+      // The key left of 1, whatever the keyboard calls it: on Macs with an ISO keyboard it
+      // comes through as IntlBackslash (§), and elsewhere ` may sit on another key.
       this.toggleMenu(this.devMenu);
     } else if (e.code === 'Tab' && this.session.mode === RunMode.Playground) {
       this.toggleMenu(this.spawnMenu);

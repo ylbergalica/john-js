@@ -198,7 +198,7 @@ export const ASPECTS = [
   {
     id: 'needle', displayName: 'Needle', tier: AspectTier.Gift, icon: 'needle_icon', activatable: false, stat: AspectStat.Uses,
     quote: 'Death by a thousand pricks.',
-    description: 'Every third hit sends a needle homing in on the enemy struck.',
+    description: 'Every third time you damage an enemy, a needle homes in on it.',
     // Counts any damage to enemies but its own. Every everyHits-th hit sends a needle out of the
     // player's back: from anywhere across the middle backShare of the half of them facing away
     // from their aim, spawnDistance from their centre, heading straight out from it. Flying at

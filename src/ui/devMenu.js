@@ -21,6 +21,7 @@ const ICONS = {
   ghost: '<path d="M6 20V10a6 6 0 0 1 12 0v10l-2-2-2 2-2-2-2 2-2-2z"/><circle cx="10" cy="10" r="1"/><circle cx="14" cy="10" r="1"/>',
   unlock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/>',
   hitboxes: '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="3"/>',
+  ruler: '<path d="M3 8h18v8H3z"/><path d="M7 8v3M11 8v4M15 8v3M19 8v3"/>',
   speed: '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>',
   anger: '<circle cx="12" cy="12" r="9"/><path d="M7 8.5l3.5 2M17 8.5l-3.5 2"/><path d="M8 17c1-2.5 7-2.5 8 0z"/>',
 };
@@ -48,6 +49,7 @@ const SWITCHES = [
   { flag: 'noclip', icon: 'ghost', label: 'Noclip', badge: 'noclip', key: 'KeyG' },
   { flag: 'allEnemies', icon: 'unlock', label: 'Unlock all enemies' },
   { flag: 'hitboxes', icon: 'hitboxes', label: 'Show hitboxes', key: 'KeyB' },
+  { flag: 'ruler', icon: 'ruler', label: 'Unit grid + ruler', key: 'KeyU' },
 ];
 
 export class DevMenu {

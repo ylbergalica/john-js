@@ -9,6 +9,7 @@ export const devFlags = {
   noclip: false, // the player walks through walls, 3× as fast
   allEnemies: false, // every enemy type is spawnable, killed or not
   hitboxes: false, // draws every hitbox (devHitboxes.js)
+  ruler: false, // a grid of units, and a ruler on the left mouse button (devRuler.js)
   gameSpeed: 1, // scales the world's clock (gameScene.js); 0 freezes it
 };
 

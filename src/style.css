@@ -397,6 +397,8 @@ kbd {
 .dev-stats { white-space: pre; }
 .dev-log { margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.15); white-space: pre; overflow: hidden; }
 
+.dev-ruler { position: fixed; left: 0; top: 0; padding: 2px 8px; font: bold 18px Consolas, 'Courier New', monospace; color: #fff; background: rgba(0, 0, 0, 0.75); border: 1px solid #7fd4ff; border-radius: 4px; pointer-events: none; }
+
 /* ── Menu ── */
 .menu-screen { position: fixed; inset: 0; }
 .sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; background:

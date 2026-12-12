@@ -10,6 +10,7 @@ import { RunSummary } from '../ui/runSummary.js';
 import { DevOverlay } from '../ui/devOverlay.js';
 import { DevMenu } from '../ui/devMenu.js';
 import { DevHitboxes } from '../ui/devHitboxes.js';
+import { DevRuler } from '../ui/devRuler.js';
 import { devFlags } from './devFlags.js';
 import { SpawnMenu } from '../ui/spawnMenu.js';
 import { h } from '../ui/dom.js';
@@ -38,6 +39,7 @@ export class GameScene {
     this.hud = new Hud(uiRoot, this);
     this.devOverlay = DEV ? new DevOverlay(uiRoot, this) : null;
     this.devHitboxes = DEV ? new DevHitboxes(this.world) : null;
+    this.devRuler = DEV ? new DevRuler(uiRoot, this) : null;
     // Runs teach the game until one has shown all of it.
     this.tutorial = mode === RunMode.Run && !profile.tutorialDone ? new Tutorial(this) : null;
 
@@ -97,6 +99,7 @@ export class GameScene {
     const frameDt = this.frozen ? 0 : dt;
     world.render(this.alpha, frameDt, this.app.screen.width, this.app.screen.height);
     this.devHitboxes?.update();
+    this.devRuler?.update(this.alpha);
     if (!this.summary) {
       this.hud.update();
       this.tutorial?.follow(this.alpha);
@@ -196,6 +199,7 @@ export class GameScene {
     this.toolCorner.remove();
     this.hud.destroy();
     this.devHitboxes?.destroy();
+    this.devRuler?.destroy();
     this.world.destroy();
   }
 }

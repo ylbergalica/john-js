@@ -17,6 +17,7 @@ export const MAX_EQUIPPED_ASPECTS = 3;
 export const AspectStat = {
   Uses: { counts: 'uses', label: 'Times used' },
   Hits: { counts: 'hits', label: 'Hits landed' },
+  Shots: { counts: 'tally', label: 'Shots fired' },
   Bursts: { counts: 'uses', label: 'Blooms burst' },
   Fooled: { counts: 'tally', label: 'Enemies fooled' },
   BrinkTime: { counts: 'tally', label: 'Time on the brink', unit: 'seconds' },
@@ -586,7 +587,8 @@ export const ASPECTS = [
     quote: 'Strike true, and be spared.',
     description: 'Keep hurting enemies up close to gain protection.',
     // Every everyHits times the player damages an enemy within `reach` of their centre (any
-    // damage: swings, parries, aspects; each enemy struck counts once) gives them a ward, the
+    // damage: swings, parries, aspects; each enemy struck counts once, by one of the Shotgun's
+    // shots too, however many of its pellets strike it) gives them a ward, the
     // one props drop (BUFFS.ward), stacking with any held, unless they already hold maxWards or
     // more (src/aspects/warding.js). comboTime without one loses the count. The HUD fills its
     // icon toward the next one.
@@ -860,7 +862,8 @@ export const ASPECTS = [
     // How far a body is moved is scaled by its knockback resistance, and for anything heavier
     // than `heavy` by heavy / its mass (so guardians barely budge, and the spawner not at all).
     // Only one of each shows at a time: while a pulse (or an implosion) is still showing, for
-    // `time`, another of the same kind is not set off. `time` is under the 0.35s between swings
+    // `time`, another of the same kind is not set off (but for what replaces the sword: every one
+    // of the Shotgun's shots that lands sets off its own, over the last). `time` is under the 0.35s between swings
     // that land, so every one of those pulses; Zephyr's flurry about every 0.3s. World units
     // and seconds.
     radius: 3, time: 0.3, strikeAt: 0.15, heavy: 6,
@@ -965,6 +968,106 @@ export const ASPECTS = [
       ],
       hit: { flash: { size: 1.1, grow: 1.6, time: 0.18, alpha: 0.8 }, sparks: { count: 9, speed: 9, lifetime: 0.25, size: 0.28, coneDeg: 40 } },
       arrive: { size: 1.1, grow: 1.6, time: 0.3, alpha: 0.55, glints: { count: 3, speed: [1, 2.5], size: [0.1, 0.2], life: [0.25, 0.45] } },
+    },
+  },
+  {
+    id: 'shotgun', displayName: 'Shotgun', tier: AspectTier.Mythic, icon: 'shotgun_icon', activatable: true, stat: AspectStat.Shots,
+    quote: 'Double the barrels, double the fun.',
+    description: 'Trade your sword for a double barrel shotgun with a chain hook.',
+    // It replaces the sword (`weapon`, AspectController.weapon). The gun itself is never drawn,
+    // only what it does. A shot strikes everything in a cone (`cone`) ahead at once for
+    // attackDamage, knocking it back harder than the sword, and throws the player back
+    // (`recoil`: a push of `speed` easing off over `time`, hit or miss). `cooldown` is the gap
+    // between its two barrels.
+    attack: {
+      weapon: true, cooldown: 0.19, cooldownAfterHit: 0.19, attackDuration: 0.06, attackDamage: 4, // 10 steps apart: 0.2s
+      enemyKnockbackForce: 28, playerKnockbackForce: 0,
+      hitstop: 1.2, killHitstop: 1, shake: 1.6, ownLook: true, sound: 'shotgunBlast',
+    },
+    recoil: { speed: 12, time: 0.22 },
+    // With an aspect that keeps the attack coming while held (Zephyr, its attack's `hold`), it
+    // never runs dry: it fires on and on, as quick as its two barrels, each shot weaker by as much as that
+    // aspect weakens the sword, knocking back and kicking (× `recoil`) half as hard, and
+    // stopping and shaking the world less, so it doesn't stutter. A spent shell flips out with each.
+    held: { enemyKnockbackForce: 14, hitstop: 0.4, killHitstop: 0.6, shake: 0.7, recoil: 0.5 },
+    // Out to `reach` from the player's centre (2 past their edge), `halfDeg` either side of the
+    // aim, starting `root` wide either side of it at the player.
+    cone: { reach: 2.4, halfDeg: 45, root: 0.24 },
+    // Each shot also throws out `count` pellets from `from` ahead of the player, one at random
+    // in each even slice of the cone (so they cover it), flying on until they meet anything.
+    // Each deals attackShare of the shot's damage (2), so it's stronger or weaker with the shot.
+    pellets: { count: 6, attackShare: 0.5, from: 0.5, speed: [26, 32], hitRadius: 0.09, enemyKnockbackForce: 2, lifetime: 3 },
+    // `time` after the last shot both barrels are loaded again (after only one shot too, if the
+    // other isn't fired meanwhile; haste speeds it up). On the way the spent shells jump out at
+    // `eject` (`topUp` with a barrel still loaded), and new ones drop into the player from
+    // `load` on, taking loadTime each.
+    barrels: 2,
+    reload: { time: 1.5, eject: 0.25, topUp: 0.5, load: [0.7, 0.9], loadTime: 0.4 },
+    // A parry fires a shot of its own, free, from where it connected along the parry, `delay`
+    // after it: like any other, but for every level of the parry streak past the first its cone
+    // is `scale` bigger, it deals `damage` more (4 up to 8) and throws `pellets` more.
+    parryLook: 'shotgun_parry',
+    parry: { delay: 0.2, damage: 4, perStreak: { scale: 0.14, damage: 1, pellets: 1 } },
+    // The slot key throws the chain hook along the aim, up to `range`. It bites into the first
+    // thing it meets: an enemy or prop, struck for `damage` and (an enemy) held stunned until
+    // the player arrives and stunTime more; or a wall. `bite` later the player is hauled to it
+    // at pullSpeed, over anything in the way, stopping `gap` from it. A dash or a blink lets go
+    // early, as does maxTime. Meeting nothing, it comes back. Any kill readies it again.
+    // It leans into enemies (`home`): the farthest one it has a clear way to, within `radius`
+    // of the line it was thrown along and `deg` off it, passing by any nearer (though one
+    // right in its way still stops it), turning at up to turnDeg a second. One that gets out
+    // of that is let go, and the hook flies straight on.
+    hook: {
+      home: { radius: 1.5, deg: 12, turnDeg: 260 },
+      cooldown: 5, range: 15, speed: 48, hitRadius: 0.18, damage: 2, stunTime: 0.6, bite: 0.07, pullSpeed: 27, gap: 0.3, maxTime: 1.4, returnSpeed: 55,
+    },
+    // The look (src/aspects/shotgun.js; the cone's art is BLAST_ART, sized to the cone above):
+    // white hot cooling to amber, but its shells and chain white starlight fading to violet
+    // (`astral`). World units and seconds, [min, max] picks at random.
+    fx: {
+      hot: 0xfff1d6, color: 0xff9a3c, ember: 0xb8300c,
+      astral: { hot: 0xffffff, color: 0xb4c2ff, fade: 0x7a5cff },
+      blast: {
+        time: 0.26, glare: 0.5, // glare: how strongly it's lit up again over itself, at first
+        shake: { duration: 0.16, strength: 0.17, frequency: 30 },
+        flash: { size: 1.5, grow: 1.6, time: 0.14, alpha: 0.9 },
+        sparks: { count: 20, speed: 15, lifetime: 0.28, size: 0.4, color: 0xffb45a },
+        smoke: { count: 7, speed: [1.5, 4.5], size: [0.5, 0.9], life: [0.45, 0.85], alpha: 0.2, grow: 2, color: 0xb49a88, fade: 0x2a2430 },
+        embers: { count: 8, speed: [4, 9], size: [0.07, 0.14], life: [0.35, 0.7], alpha: 0.9 },
+        hit: { count: 12, speed: 11, lifetime: 0.28, size: 0.36, coneDeg: 45, color: 0xffb45a },
+        streak: { ring: 0.9, rays: 2, length: [1.1, 1.6] }, // a parry streak's: a shockwave, and rays a level, × the cone's reach
+      },
+      pellet: {
+        length: 1.1, width: 0.42, core: 0.55,
+        wall: { count: 5, speed: 6, lifetime: 0.2, size: 0.26, coneDeg: 55, color: 0xffb45a },
+        hit: { count: 6, speed: 8, lifetime: 0.2, size: 0.28, coneDeg: 40, color: 0xffc878 },
+        flash: { size: 0.6, grow: 1.6, time: 0.12, alpha: 0.8 },
+        impact: 0.55,
+      },
+      // Spent shells flip out over the shoulders (`deg` off straight back) and skitter to rest;
+      // new ones pop up beside the player and drop in, each with a flash; a ring closes on them
+      // as the gun snaps shut. All of them shed stardust (`dust`) and cast light, not shadow
+      // (`light`), the spent ones coming apart into it as they fade.
+      shell: {
+        dust: { rate: 34, fading: 70, speed: 0.5, size: [0.08, 0.17], life: [0.3, 0.6], alpha: 0.9 },
+        light: { size: 1, alpha: 0.22 },
+        size: 0.45, gravity: 11, bounce: 0.42, life: 1.5, fade: 0.4,
+        out: { speed: [1.8, 2.8], up: [3, 3.8], spin: [9, 17], deg: 40, spreadDeg: 25 },
+        load: { from: 1.15, height: 0.55, deg: [75, 115], turns: 1.25, flash: { size: 1, grow: 1.5, time: 0.18, alpha: 0.8 } },
+        ready: { from: 0.95, to: 0.42, time: 0.2, alpha: 0.75 },
+      },
+      // Before a parry's shot: two muzzles of light swelling where it connected, `apart` either
+      // side of its line, and a ring closing on them.
+      charge: { apart: 0.17, size: [0.25, 0.85], glow: 1.3, ring: { from: 1, to: 0.2, alpha: 0.7 } },
+      hook: {
+        size: 0.62, link: 0.21, spacing: 0.14, hand: 0.36, wave: 0.2,
+        stars: { every: 5, size: 0.42, rate: 7 }, // twinkling on every fifth link
+        bite: { count: 14, speed: 9, lifetime: 0.28, size: 0.32, coneDeg: 70, color: 0xdfe5ff },
+        flash: { size: 1.1, grow: 1.5, time: 0.18, alpha: 0.8 },
+        shake: { duration: 0.12, strength: 0.12, frequency: 30 },
+        land: { count: 5, speed: [1, 2.5], size: [0.35, 0.6], life: [0.25, 0.45], alpha: 0.25, color: 0xb4c2ff, fade: 0x2a2050 },
+        trail: { rate: 90, size: [0.1, 0.2], life: [0.2, 0.4], alpha: 0.7 },
+      },
     },
   },
 ];

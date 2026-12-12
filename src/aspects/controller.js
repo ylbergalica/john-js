@@ -14,16 +14,24 @@ export class AspectController {
     // The player's swings: PLAYER.attack, as an equipped aspect changes it (its data's `attack`).
     // `hold`: holding the attack key keeps swinging; `ownLook`: the aspect draws its swings, in
     // place of the usual ones and their burst; `sound`: what a swing sounds like; hitstop,
-    // killHitstop and shake: how a hit feels, × the usual (ENEMY_HIT).
+    // killHitstop and shake: how a hit feels, × the usual (ENEMY_HIT). One with `weapon`
+    // replaces the sword itself (the Shotgun), winning over any that only changes it: it says
+    // what its attack strikes and when it can (Aspect.attackReaches, canAttack). One that only
+    // changes the sword to `hold` (Zephyr) still makes the weapon's attack come while held, as
+    // its data's `held` has it, and weakens it as much as it does the sword.
+    this.weapon = this.aspects.find((a) => a.data.attack?.weapon) ?? null;
+    this.attacker = this.weapon ?? this.aspects.find((a) => a.data.attack) ?? null; // whose swings these are, if an aspect's
     this.attack = {
-      ...PLAYER.attack, hold: false, ownLook: false, sound: 'swing', hitstop: 1, killHitstop: 1, shake: 1,
-      ...this.aspects.find((a) => a.data.attack)?.data.attack,
+      ...PLAYER.attack, ownLook: false, sound: 'swing', hitstop: 1, killHitstop: 1, shake: 1,
+      hold: false, ...this.attacker?.data.attack,
     };
+    const holding = this.weapon && this.aspects.find((a) => a.data.attack?.hold)?.data.attack;
+    if (holding) Object.assign(this.attack, this.weapon.data.held, { hold: true, attackDamage: this.attack.attackDamage * (holding.attackDamage / PLAYER.attack.attackDamage) });
     const events = player.world.events;
     this.unsubscribe = [
       events.enemyDamaged.on((enemy, damage, cause) => this.others(cause, (a) => a.onEnemyDamaged(enemy, damage, cause))),
       events.enemyKilled.on((enemy, cause) => this.aspects.forEach((a) => (a.data.id !== cause || a.hearsOwnKills) && a.onEnemyKilled(enemy, cause))),
-      events.parried.on((attack) => this.aspects.forEach((a) => a.onParry(attack))),
+      events.parried.on((attack, contact) => this.aspects.forEach((a) => a.onParry(attack, contact))),
     ];
   }
 
@@ -57,6 +65,8 @@ export class AspectController {
   onHitProp(prop, hitPoint) { for (const a of this.aspects) a.onHitProp(prop, hitPoint); }
   // How an equipped aspect changes the player's own look (its data's `identity`), or null.
   get identity() { return this.aspects.find((a) => a.data.identity)?.data.identity ?? null; }
+  // Its parry's look, in place of the usual one: an animation's name (its data's `parryLook`), or null.
+  get parryLook() { return this.aspects.find((a) => a.data.parryLook)?.data.parryLook ?? null; }
   get damageMultiplier() { return this.aspects.reduce((m, a) => m * a.damageMultiplier, 1); }
   get damageDealtMultiplier() { return this.aspects.reduce((m, a) => m * a.damageDealtMultiplier, 1); }
   refreshCooldowns() { for (const a of this.aspects) a.refreshCooldown(); }

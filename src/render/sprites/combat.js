@@ -215,7 +215,7 @@ export const PARRY_ARC = { ...PARRY_LOOK.arc, width: 0.035 };
 // same time whatever their number (see PlayerView).
 const PARRY_SWEEP = { head: [48, -PARRY_LOOK.sweepDeg], tail: [PARRY_LOOK.sweepDeg, -48], ease: [0.5, 0.02, 0.18, 1], star: 0.5 };
 
-const PARRY_FRAMES = 12;
+export const PARRY_FRAMES = 12;
 
 const PARRY_STAR = 0.068; // the solid star at its head, shrinking as it sweeps
 

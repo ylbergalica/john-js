@@ -45,7 +45,18 @@ export class Aspect {
   onEnemyDamaged(_enemy, _damage, _cause) {}
   onEnemyKilled(_enemy, _cause) {}
   get hearsOwnKills() { return false; }
-  onParry(_attack) {} // the player parried `attack` (the first connect of a parry)
+  onParry(_attack, _contact) {} // the player parried `attack` at `contact` (the first connect of a parry)
+  // For an aspect that replaces the sword (its data's attack.weapon, AspectController.weapon):
+  // whether it can attack just now; the area its attack strikes, a polygon in the world (the
+  // one under way, or one started now), and whether that reaches a target; and where its blows
+  // come from.
+  get canAttack() { return true; }
+  attackPoly() { return []; }
+  attackReaches(_target) { return false; }
+  // Whether the damage being dealt to `enemy` this instant, by `cause`, is only more of a blow
+  // that has already struck it (another of a shot's pellets), for what counts blows, not damage.
+  repeats(_enemy, _cause) { return false; }
+  get attackOrigin() { return { ...this.player.body.pos }; }
   refreshCooldown() {}
   // What it carries to the next floor's player (the player is rebuilt each floor): anything
   // but undefined is handed to the new one's `restore`.

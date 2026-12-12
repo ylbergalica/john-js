@@ -112,6 +112,7 @@ export class PlayerView {
 
   playParry() {
     this.parryFade = null;
+    this.parryAnim.frames = anims[this.player.aspects.parryLook ?? 'parry']; // an aspect's own, as long and laid out the same
     this.parryAnim.sprite.alpha = 1;
     this.parryAnim.sprite.visible = true;
     this.parryAnim.play(P.clipLength / (this.player.parryDuration + P.fadeTime)); // still sweeping as it fades

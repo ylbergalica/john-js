@@ -37,7 +37,8 @@ export class DevHitboxes {
     const p = w.livePlayer;
     if (p) {
       this.draw({ type: 'circle', x: p.body.pos.x, y: p.body.pos.y, r: p.body.radius }, BODY, 0, 0.6);
-      if (p.attacking) this.draw({ type: 'capsule', ...p.attackCapsule() }, OWN, 0.15, 0.9);
+      const poly = p.aspects.weapon?.attackPoly();
+      if (p.attacking) this.draw(poly ? { type: 'poly', points: poly } : { type: 'capsule', ...p.attackCapsule() }, OWN, 0.15, 0.9);
       if (p.parrying) for (const cap of p.parryCapsules()) this.draw({ type: 'capsule', ...cap }, OWN, 0.25, 1);
     }
 

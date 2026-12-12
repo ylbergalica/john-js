@@ -1635,6 +1635,76 @@ const SOUNDS = {
     noise(v, { freq: 5200, to: 6800, q: 3, dur: 0.18, vol: 0.016, attack: 0.05 });
     tone(v, { freq: 2093, to: 2200, dur: 0.2, vol: 0.006, attack: 0.05 });
   },
+  // Shotgun: both barrels' worth: a sharp crack, a fat gritty blast under it and a deep boom
+  // dropping away, its roar rolling off dull behind.
+  shotgunBlast(v) {
+    const out = grit(v, 1.8, 0.36);
+    noise(v, { filter: 'highpass', freq: 2600, to: 1200, dur: 0.05, vol: 0.3, attack: 0.001 });
+    noise(v, { filter: 'lowpass', freq: 5200, to: 260, q: 0.5, dur: 0.26, vol: 0.75, attack: 0.001, out });
+    tone(v, { freq: 170, to: 34, dur: 0.34, vol: 0.75, attack: 0.002, out });
+    tone(v, { type: 'triangle', freq: 320, to: 60, dur: 0.1, vol: 0.2, attack: 0.001 });
+    noise(v, { filter: 'lowpass', freq: 900, to: 130, at: 0.05, dur: 0.6, vol: 0.2, attack: 0.04 });
+  },
+  shotgunEmpty(v) { // the trigger on empty barrels: a small dry click
+    noise(v, { freq: 3400, q: 3, dur: 0.02, vol: 0.2, attack: 0.001 });
+    tone(v, { type: 'square', freq: 1300, to: 900, dur: 0.02, vol: 0.03, attack: 0.001 });
+    noise(v, { freq: 1900, q: 3, at: 0.035, dur: 0.02, vol: 0.1, attack: 0.001 });
+  },
+  shotgunOpen(v) { // broken open: a latch, the hinge dropping, the shells popped out with a hollow puff
+    noise(v, { freq: 2800, q: 2, dur: 0.025, vol: 0.22, attack: 0.001 });
+    tone(v, { type: 'triangle', freq: 420, to: 190, at: 0.03, dur: 0.07, vol: 0.14, attack: 0.002 });
+    noise(v, { freq: 1200, q: 1.5, at: 0.035, dur: 0.05, vol: 0.2, attack: 0.001 });
+    tone(v, { freq: 320, to: 760, at: 0.07, dur: 0.06, vol: 0.12, attack: 0.004 });
+    tone(v, { freq: 360, to: 860, at: 0.11, dur: 0.06, vol: 0.1, attack: 0.004 });
+  },
+  shellDrop(v) { // a spent shell off the floor: a light brassy tink over a hollow knock
+    const f = 2100 + Math.random() * 900;
+    tone(v, { type: 'triangle', freq: f, dur: 0.14, vol: 0.05, attack: 0.001 });
+    tone(v, { freq: f * 2.43, dur: 0.07, vol: 0.02, attack: 0.001 });
+    tone(v, { freq: 620, to: 480, dur: 0.04, vol: 0.06, attack: 0.001 });
+  },
+  shellLoad(v) { // a shell slid home
+    noise(v, { freq: 900, to: 1700, q: 1.6, dur: 0.05, vol: 0.12, attack: 0.02 });
+    tone(v, { type: 'triangle', freq: 300, to: 210, at: 0.045, dur: 0.06, vol: 0.22, attack: 0.001 });
+    noise(v, { freq: 2400, q: 2.5, at: 0.045, dur: 0.025, vol: 0.2, attack: 0.001 });
+  },
+  shotgunClose(v) { // snapped shut: ka-chak, steel on steel, with a short ring
+    noise(v, { freq: 1700, q: 1.8, dur: 0.03, vol: 0.24, attack: 0.001 });
+    noise(v, { freq: 2600, q: 1.2, at: 0.06, dur: 0.05, vol: 0.4, attack: 0.001 });
+    tone(v, { freq: 210, to: 90, at: 0.06, dur: 0.09, vol: 0.35, attack: 0.001 });
+    tone(v, { type: 'triangle', freq: 1480, at: 0.06, dur: 0.2, vol: 0.04, attack: 0.001 });
+    tone(v, { type: 'triangle', freq: 2230, at: 0.06, dur: 0.13, vol: 0.025, attack: 0.001 });
+  },
+  shotgunPrime(v) { // a parry's shot about to go: two hammers cocked, and the light drawn in
+    for (const at of [0, 0.07]) {
+      noise(v, { freq: 2200 + at * 9000, q: 3, at, dur: 0.025, vol: 0.24, attack: 0.001 });
+      tone(v, { type: 'square', freq: 820 + at * 4000, to: 600, at, dur: 0.025, vol: 0.04, attack: 0.001 });
+    }
+    noise(v, { freq: 500, to: 2600, q: 1.4, at: 0.04, dur: 0.17, vol: 0.12, attack: 0.15 });
+  },
+  hookThrow(v) { // the chain hook let fly: a hard whoosh with the links rattling out after it
+    noise(v, { freq: 700, to: 2600, q: 1, dur: 0.2, vol: 0.26, attack: 0.015 });
+    tone(v, { type: 'triangle', freq: 260, to: 120, dur: 0.06, vol: 0.2, attack: 0.001 });
+    for (let i = 0; i < 9; i++) tone(v, { type: 'triangle', freq: 2300 + Math.random() * 1500, at: 0.02 + i * 0.028, dur: 0.035, vol: 0.035, attack: 0.001 });
+  },
+  hookBite(v) { // caught: a heavy clunk of steel biting in, the chain snapping taut with a twang
+    tone(v, { freq: 190, to: 60, dur: 0.14, vol: 0.5, attack: 0.001 });
+    noise(v, { freq: 1500, to: 600, q: 0.9, dur: 0.08, vol: 0.45, attack: 0.001 });
+    bell(v, { freq: 640, dur: 0.35, vol: 0.08, bright: 1.6, detune: 1.07 });
+    tone(v, { type: 'sawtooth', freq: 130, to: 210, at: 0.05, dur: 0.16, vol: 0.06, attack: 0.004 });
+  },
+  hookHaul(v) { // hauled in: the chain ratcheting, faster and higher, over a rush of air
+    noise(v, { freq: 500, to: 1900, q: 0.8, dur: 0.34, vol: 0.2, attack: 0.08 });
+    for (let i = 0, at = 0; i < 10; i++, at += 0.042 - i * 0.002) {
+      noise(v, { freq: 1700 + i * 160, q: 3, at, dur: 0.02, vol: 0.16, attack: 0.001 });
+      tone(v, { type: 'triangle', freq: 900 + i * 90, at, dur: 0.025, vol: 0.04, attack: 0.001 });
+    }
+  },
+  hookLand(v) { // and there: boots down, the hook wrenched free
+    tone(v, { freq: 140, to: 50, dur: 0.13, vol: 0.35, attack: 0.002 });
+    noise(v, { filter: 'lowpass', freq: 700, to: 250, dur: 0.12, vol: 0.2, attack: 0.002 });
+    tone(v, { type: 'triangle', freq: 1750, to: 1500, at: 0.02, dur: 0.1, vol: 0.04, attack: 0.001 });
+  },
   rift(v) {
     noise(v, { filter: 'highpass', freq: 1500, to: 6000, dur: 0.3, vol: 0.18, attack: 0.02 });
     arp(v, [659, 988], 0.04, { type: 'triangle', dur: 0.35, vol: 0.09 });

@@ -193,7 +193,7 @@ export class Thread extends Entity {
     if (!p) { this.touching = false; return; }
     if (p.attacking) {
       const cap = p.attackCapsule();
-      if (this.overlapsCapsule(cap)) { this.cut(nearestOn(this.a, this.b, { x: cap.cx, y: cap.cy }).t); return; }
+      if (p.aspects.weapon ? p.attackReach()(this) : this.overlapsCapsule(cap)) { this.cut(nearestOn(this.a, this.b, { x: cap.cx, y: cap.cy }).t); return; }
     }
     const b = p.body, touching = this.overlapsCircle(b.pos.x, b.pos.y, b.radius);
     if (touching && (!this.touching || this.world.time - this.hitAt >= this.rehit)) this.hurt(p);

@@ -4,7 +4,6 @@ import { Aspect } from './aspect.js';
 import { dot, norm, randRange } from '../engine/math.js';
 import { PLAYER } from '../data/config.js';
 import { tex } from '../render/assets.js';
-import { hurtBySegment } from '../game/hurtbox.js';
 
 export class PredatorAspect extends Aspect {
   beforeAttack() {
@@ -58,8 +57,8 @@ export class PredatorAspect extends Aspect {
 
   // Whether the swing about to start reaches any enemy or prop from where the player stands.
   swingWouldLand() {
-    const cap = this.player.attackCapsule();
-    const struck = (e) => !e.dead && hurtBySegment(e, cap.ax, cap.ay, cap.bx, cap.by, cap.r);
+    const reaches = this.player.attackReach();
+    const struck = (e) => !e.dead && reaches(e);
     return this.world.enemies.some(struck) || this.world.props.some(struck);
   }
 

@@ -26,6 +26,7 @@ export class ZephyrAspect extends Aspect {
   }
 
   onSwing() {
+    if (this.player.aspects.attacker !== this) return; // no blade to turn to wind (the Shotgun's)
     const F = this.data.fx, f = this.player.attackFacing;
     const sprite = this.pool.pop() ?? this.layer.addChild(new Sprite({ texture: anims.zephyr_swing[0], anchor: 0.5 }));
     sprite.visible = true;

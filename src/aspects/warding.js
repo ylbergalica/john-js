@@ -16,7 +16,8 @@ export class WardingAspect extends Aspect {
 
   step() { if (this.count && this.now - this.lastAt > this.data.comboTime) this.count = 0; }
 
-  onEnemyDamaged(enemy) {
+  onEnemyDamaged(enemy, _damage, cause) {
+    if (this.player.aspects.weapon?.repeats(enemy, cause)) return; // a shot counts once for an enemy, not once a pellet
     const p = this.player.body.pos, q = enemy.closestPoint(p);
     if (Math.hypot(q.x - p.x, q.y - p.y) > this.data.reach) return;
     this.lastAt = this.now;

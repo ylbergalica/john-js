@@ -85,7 +85,7 @@ export class MomentumAspect extends Aspect {
       this.swing = this.player.attackEndsAt;
       this.used();
       this.world.sound('momentum', hitPoint);
-      if (enemy) this.showChop();
+      if (enemy && !this.player.aspects.weapon) this.showChop(); // a blade's: not for what replaces the sword
     } else if (!this.striking) return;
     this.impactFx(hitPoint);
     if (enemy) this.pierceFx(enemy, hitPoint);

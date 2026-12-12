@@ -3,7 +3,8 @@
 // off an implosion there instead, black energy caving in that strikes harder and drags it all
 // into the centre. Both strike halfway through. Where they happen the world itself tears (see
 // src/render/distortion.js) under a ring of black mist. One of each kind goes at a time: while one
-// is still going, another of its kind is not set off.
+// is still going, another of its kind is not set off; but each of the Shotgun's shots to land
+// sets off its own.
 import { Container, Sprite } from 'pixi.js';
 import { Aspect } from './aspect.js';
 import { Entity } from '../game/entity.js';
@@ -33,16 +34,16 @@ export class BlackRoseAspect extends Aspect {
   swingLanded() {
     if (this.landed) return;
     this.landed = true;
-    this.burst(TearKind.Pulse);
+    this.burst(TearKind.Pulse, !!this.player.aspects.weapon);
   }
 
   onParry() { this.burst(TearKind.Implode); }
 
   // Sets one off at the cursor, unless one of its kind is still showing (for `time`; what it
-  // drives may still be moving after).
-  burst(kind) {
+  // drives may still be moving after), or `over` that one.
+  burst(kind, over = false) {
     const last = this.live[kind];
-    if (last && this.now - last.born < this.data.time) return;
+    if (!over && last && this.now - last.born < this.data.time) return;
     const at = this.player.cursorWorld();
     this.live[kind] = this.world.add(new RoseBurst(this, at, kind));
     this.world.sound(kind === TearKind.Pulse ? 'rosePulse' : 'roseImplode', at);

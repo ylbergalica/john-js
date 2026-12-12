@@ -3,7 +3,7 @@
 import { Entity } from '../game/entity.js';
 import { Body, ContactSet } from '../engine/physics.js';
 import { hurtBySegment } from '../game/hurtbox.js';
-import { lerp, norm, isZero } from '../engine/math.js';
+import { clamp01, lerp, norm, isZero } from '../engine/math.js';
 import { PLAYER, PARTICLES, ADRENALINE, ENEMY_HIT, SHIELD, WALL_IMPACT } from '../data/config.js';
 import { InputBuffer } from './inputBuffer.js';
 import { PlayerView } from './playerView.js';
@@ -15,6 +15,7 @@ import { Buffs } from './buffs.js';
 import { settings, damageTakenScale } from '../meta/settings.js';
 
 const A = PLAYER.attack, P = PLAYER.parry, D = PLAYER.dash, H = PLAYER.health;
+const AIM_SETTLE = 0.5; // seconds after being hauled along for the aim to go back to the cursor itself (see step)
 
 export class Player extends Entity {
   constructor(world, x, y) {
@@ -35,6 +36,8 @@ export class Player extends Entity {
     this.fieryDash = false; // set by aspects: dashes burst out as fire, their own look, instead of rings, mist and afterimages
     this.hidden = false; // not drawn: gone into the exit, or not yet appeared on a new floor
     this.alight = false; // drawn solid white: dissolving into the exit's light
+    this.towed = null; // { x, y }: the velocity an aspect is hauling them along at, instead of walking (the Shotgun's hook)
+    this.towedAt = -Infinity; // when they last were
     this.shoved = null; // { vx, vy, at, time }: a push fading out on top of walking (see shove)
     this.reeledBy = null; // the Weaver's reel while it has the player caught in web: it drags them instead of walking (its pullOn), and they can't attack or dash, only struggle
 
@@ -93,8 +96,12 @@ export class Player extends Entity {
     if (this.death) { this.steer(0, 0, 0.2); this.death.step(dt); return; }
     const input = this.world.input, now = this.now;
     this.movement = input.moveVector();
-    const look = this.cursorWorld();
-    const lx = look.x - this.body.pos.x, ly = look.y - this.body.pos.y;
+    // Hauled along (towed) they outrun the camera and slide past a cursor held close, which
+    // would turn them about; so until it's caught up, they aim by the cursor off the middle of
+    // the screen, where they'll be again.
+    if (this.towed) this.towedAt = now;
+    const look = this.cursorWorld(), cam = this.world.camera, lag = clamp01(1 - (now - this.towedAt) / AIM_SETTLE);
+    const lx = look.x - lerp(this.body.pos.x, cam.viewX, lag), ly = look.y - lerp(this.body.pos.y, cam.viewY, lag);
     this.facing = norm({ x: lx, y: ly });
     this.body.rotation = Math.atan2(ly, lx);
 
@@ -127,6 +134,7 @@ export class Player extends Entity {
     } else if (!this.dashing) {
       const pull = this.reeledBy?.pullOn(this);
       if (pull) { this.steer(pull.x, pull.y, 1); return; }
+      if (this.towed) { this.steer(this.towed.x, this.towed.y, 1); return; }
       const speed = PLAYER.moveSpeed * this.world.adrenaline.speedMultiplier * this.buffs.speedMultiplier * (devFlags.noclip ? 3 : 1);
       const push = this.shoveVelocity(now), drag = this.gravityVelocity(speed);
       this.steer(this.movement.x * speed + push.x + drag.x, this.movement.y * speed + push.y + drag.y, PLAYER.movementResponsiveness);
@@ -161,8 +169,8 @@ export class Player extends Entity {
 
   afterPhysics() {
     if (this.attacking) {
-      const cap = this.attackCapsule();
-      const struck = (e) => !e.dead && !e.aloft && hurtBySegment(e, cap.ax, cap.ay, cap.bx, cap.by, cap.r);
+      const reaches = this.attackReach();
+      const struck = (e) => !e.dead && !e.aloft && reaches(e);
       const hits = [...this.world.enemies.filter(struck), ...this.world.props.filter((e) => !e.isThread && struck(e))]; // a thread cuts itself on it
       this.attackContacts.update(hits, (e) => (e.isProp ? this.onAttackProp(e) : this.onAttackHit(e)));
     }
@@ -192,10 +200,23 @@ export class Player extends Entity {
     return { x: this.body.pos.x + f.x * A.attackRange, y: this.body.pos.y + f.y * A.attackRange };
   }
 
+  // Where the attack's blows come from: the attack point, or whatever replaces the sword's.
+  get blowPoint() { return this.aspects.weapon?.attackOrigin ?? this.attackPoint; }
+
+  // A test of whether the attack (the one under way, or one started now) reaches a target: the
+  // sword's capsule, or whatever replaces it (AspectController.weapon).
+  attackReach() {
+    const weapon = this.aspects.weapon;
+    if (weapon) return (e) => weapon.attackReaches(e);
+    const cap = this.attackCapsule();
+    return (e) => hurtBySegment(e, cap.ax, cap.ay, cap.bx, cap.by, cap.r);
+  }
+
   tryStartAttack() {
     const now = this.now;
     if (this.reeledBy) { this.reeledBy.struggle(this); return true; } // caught in web: they only shake it
     if (now < this.attackReadyAt || this.attacking || this.parrying || this.teleporting) return false;
+    if (this.aspects.weapon && !this.aspects.weapon.canAttack) return false;
     this.aspects.beforeAttack();
     const S = this.aspects.attack;
     this.attackReadyAt = now + S.cooldown * this.buffs.cooldownMultiplier;
@@ -238,7 +259,7 @@ export class Player extends Entity {
 
   onAttackHit(enemy) {
     if (enemy.dead) return;
-    const src = this.attackPoint, S = this.aspects.attack;
+    const src = this.blowPoint, S = this.aspects.attack;
     const hitPoint = enemy.closestPoint(src);
     // Turned by a shield (a Bulwark's), the blow glances off and the sword is thrown back.
     if (!enemy.takeDamage(this.attackDamage, hitPoint, src, DamageCause.Attack)) { this.applyRecoil(S.playerKnockbackForce * SHIELD.glance.recoil); return; }
@@ -255,7 +276,7 @@ export class Player extends Entity {
   // the aspects (they hear of them through onHitProp) or the adrenaline meter.
   onAttackProp(prop) {
     if (prop.dead) return;
-    const src = this.attackPoint;
+    const src = this.blowPoint;
     const hitPoint = prop.closestPoint(src);
     prop.takeDamage(this.attackDamage, hitPoint, src);
     this.view.playHitImpact(hitPoint);
@@ -400,7 +421,7 @@ export class Player extends Entity {
       this.view.playParryConnect(contact, level);
       this.world.sound('parry', null, { pitch: P.comboPitchStep ** level, volume: 1 + P.comboVolumeStep * level, jitter: 0.005 });
       if (maxed) this.world.sound('parryCrown');
-      this.world.events.parried.emit(attack);
+      this.world.events.parried.emit(attack, contact);
       this.world.adrenaline.extend(ADRENALINE.extendPerParry);
     }
     return true;

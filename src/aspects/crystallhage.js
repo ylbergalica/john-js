@@ -1,4 +1,4 @@
-// Crystarrhage: wounds turn to rose crystal. A hit that hurts the player bursts crystals out of
+// Crystallhage: wounds turn to rose crystal. A hit that hurts the player bursts crystals out of
 // their body all round, which go with them; and, the likelier the nearer a wall is, clusters of
 // big ones out of the walls round them, each driving at an enemy of its own, or out past
 // the player if there are none left. Any damage to an enemy (but its own) can draw a cluster
@@ -15,7 +15,7 @@ import { Entity } from '../game/entity.js';
 import { FIXED_DT } from '../data/config.js';
 import { clamp, clamp01, lerp, pickWeighted, randInt, randRange, randSign, TAU } from '../engine/math.js';
 import { tex } from '../render/assets.js';
-import { SPIKE_ART, SPIKES } from '../render/sprites/aspects/crystarrhage.js';
+import { SPIKE_ART, SPIKES } from '../render/sprites/aspects/crystallhage.js';
 import { hurtBySegment } from '../game/hurtbox.js';
 
 const DEG = Math.PI / 180;
@@ -29,7 +29,7 @@ const easeOut = (t) => 1 - (1 - t) ** 3;
 const alive = (t) => !!t && !t.dead && !t.dying;
 const targetable = (e) => alive(e) && !e.untargetable;
 
-export class CrystarrhageAspect extends Aspect {
+export class CrystallhageAspect extends Aspect {
   constructor(player, data) {
     super(player, data);
     this.drawn = new WeakMap(); // enemy → when it last drew a cluster

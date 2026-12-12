@@ -1,4 +1,4 @@
-// The Crystarrhage aspect's crystals and icon: the druse's rose crystals (../props.js), drawn
+// The Crystallhage aspect's crystals and icon: the druse's rose crystals (../props.js), drawn
 // out into spikes.
 import { clamp01, seededRandom, lerp } from '../../../engine/math.js';
 import { DEG, surface, rgba, glow, linear, radial, sparkle, space } from '../paint.js';
@@ -130,7 +130,7 @@ const BALL = {
   twice: { at: [[0.32, 0.4], [0.6, 0.68]], deg: [48, 70] },
 };
 
-export function crystarrhageIcon(S = 256) {
+export function crystallhageIcon(S = 256) {
   const { c, ctx, px } = surface(S);
   const rand = seededRandom(1409), jit = (a, b) => lerp(a, b, rand());
   space(ctx, rand, {

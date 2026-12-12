@@ -1852,7 +1852,7 @@ const SOUNDS = {
     noise(v, { freq: 500, q: 1.5, at: 0.2, dur: 0.04, vol: 0.3 });
     tone(v, { freq: 45, at: 0.22, dur: 0.5, vol: 0.25, attack: 0.02 });
   },
-  // Crystarrhage: a cluster driving out of the wall is a mountain splitting, plates grinding past
+  // Crystallhage: a cluster driving out of the wall is a mountain splitting, plates grinding past
   // each other under it and rubble tumbling after (a ball of them, a little higher). Breaking up is
   // only a little glass shattering, kept quiet.
   crystalBurst(v) {

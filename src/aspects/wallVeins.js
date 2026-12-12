@@ -1,4 +1,4 @@
-// What a Crystarrhage swing does inside the wall it hits: a wave of rose light runs into it from
+// What a Crystallhage swing does inside the wall it hits: a wave of rose light runs into it from
 // where the sword struck and dies away, and faint veins shoot out with it as fast as the clusters
 // grow, each as far as it happens to, a few slivers of crystal sprouting off them. Then it all fades. Purely for show.
 // A cluster has some at its root too, for as long as it stands.
@@ -10,7 +10,7 @@ import { clamp01, lerp, randInt, randRange, randSign } from '../engine/math.js';
 import { tex } from '../render/assets.js';
 import { Strand } from '../render/fx.js';
 import { RING_RADIUS } from '../render/sprites/combat.js';
-import { SPIKE_ART, SPIKES } from '../render/sprites/aspects/crystarrhage.js';
+import { SPIKE_ART, SPIKES } from '../render/sprites/aspects/crystallhage.js';
 
 const DEG = Math.PI / 180;
 const STEP = 0.14; // how far apart a vein's points are

@@ -1071,14 +1071,14 @@ export const ASPECTS = [
     },
   },
   {
-    id: 'crystarrhage', displayName: 'Crystarrhage', tier: AspectTier.Mythic, icon: 'crystarrhage_icon', activatable: false, stat: AspectStat.Hits,
+    id: 'crystallhage', displayName: 'Crystallhage', tier: AspectTier.Mythic, icon: 'crystallhage_icon', activatable: false, stat: AspectStat.Hits,
     quote: 'Some hearts are only quarries.',
     description: 'Getting hit bursts crystals out of you. The walls bleed them too.',
     // Every hit that hurts the player bursts crystals out of their body (`body`), and may draw
     // clusters of big ones out of the walls round them (`hurt`); any damage to an enemy but its
     // own may draw one at that enemy (`wound`), and a swing reaching a wall some out of any
     // walls round the player (`strike`). A druse breaking bursts into a ball of them (`ball`)
-    // (src/aspects/crystarrhage.js). They all stand
+    // (src/aspects/crystallhage.js). They all stand
     // for `hold` once grown, then break up and draw back, striking whatever they touch from
     // the moment they break out until then: each thing once by the body's lot or a ball, and once by each cluster.
     // World units and seconds, [min, max] picks at random.

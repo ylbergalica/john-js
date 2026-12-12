@@ -1073,7 +1073,7 @@ export const ASPECTS = [
   {
     id: 'crystallhage', displayName: 'Crystallhage', tier: AspectTier.Mythic, icon: 'crystallhage_icon', activatable: false, stat: AspectStat.Hits,
     quote: 'Some hearts are only quarries.',
-    description: 'Getting hit bursts crystals out of you. The walls bleed them too.',
+    description: 'Getting hit bursts crystals out of you. Hit back, and the walls bleed them too.',
     // Every hit that hurts the player bursts crystals out of their body (`body`), and may draw
     // clusters of big ones out of the walls round them (`hurt`); any damage to an enemy but its
     // own may draw one at that enemy (`wound`), and a swing reaching a wall some out of any

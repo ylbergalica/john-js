@@ -246,7 +246,9 @@ export class Player extends Entity {
       const d = w && (w.x - b.x) ** 2 + (w.y - b.y) ** 2;
       if (w && d < bestD) { best = w; bestD = d; }
     }
-    if (best) this.world.stirWall(best.x, best.y, WALL_IMPACT.swing);
+    if (!best) return;
+    this.world.stirWall(best.x, best.y, WALL_IMPACT.swing);
+    this.aspects.onHitWall(best);
   }
 
   endAttack() {

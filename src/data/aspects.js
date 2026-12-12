@@ -1070,4 +1070,120 @@ export const ASPECTS = [
       },
     },
   },
+  {
+    id: 'crystarrhage', displayName: 'Crystarrhage', tier: AspectTier.Mythic, icon: 'crystarrhage_icon', activatable: false, stat: AspectStat.Hits,
+    quote: 'Some hearts are only quarries.',
+    description: 'Getting hit bursts crystals out of you. The walls bleed them too.',
+    // Every hit that hurts the player bursts crystals out of their body (`body`), and may draw
+    // clusters of big ones out of the walls round them (`hurt`); any damage to an enemy but its
+    // own may draw one at that enemy (`wound`), and a swing reaching a wall some out of any
+    // walls round the player (`strike`). A druse breaking bursts into a ball of them (`ball`)
+    // (src/aspects/crystarrhage.js). They all stand
+    // for `hold` once grown, then break up and draw back, striking whatever they touch from
+    // the moment they break out until then: each thing once by the body's lot or a ball, and once by each cluster.
+    // World units and seconds, [min, max] picks at random.
+    hold: 1,
+    // reach: from its middle
+    body: { damage: 5, reach: 2.5, enemyKnockbackForce: 6 },
+    ball: { prop: 'druse', damage: 5, reach: 2.5, enemyKnockbackForce: 8 },
+    // It's certain within `sure` of a wall. Past that the chance falls evenly from there to
+    // `least` at `range` from the nearest one, and there's none farther out. All
+    // distances from a wall are from the body's edge. Which wall a cluster grows out of is picked at random from
+    // all those within `range` of what it's aimed at with nothing in between.
+    // For a hit on the player there's one for each enemy within `range` of them, at least
+    // count[0] and at most count[1], each aimed at its own; any left over shoot out past the
+    // player, within `stray` of them.
+    hurt: { range: 7, damage: [20, 6], sure: 2, least: 0.25, count: [2, 4], stray: [0.8, 2.2] },
+    // Every hit on an enemy that draws nothing adds `bonus` to the chance of the next, whichever
+    // enemy that's on, until one does. `rest`: how long before the same enemy can draw another;
+    // hits on it until then neither roll nor add to the bonus.
+    wound: { range: 12, damage: [12, 4], sure: 2, least: 0.1, bonus: 0.1, rest: 0.5 },
+    // A swing at a wall always draws `count`, and another at every one of `more` + a multiple of
+    // `every` enemies (3, 5, 7...) within `range` of the player.
+    // They break out of any side of any wall within `range`, facing the player or not, at least `apart`,
+    // each at an enemy of its own in sight of there, or straight out give or take `lean` degrees.
+    // `far`: how strongly they favour spots far from the player (the odds go as the distance to
+    // this power); `seek`: how many times likelier spots with an enemy to aim at are. `rest`: how
+    // long before the next swing can.
+    strike: { range: 7, damage: [12, 4], count: 2, more: 3, every: 2, far: 2, seek: 4, apart: 1.5, lean: 28, rest: 0.5 },
+    // A cluster deals its `damage`[0] to what's touching a wall (any wall) down to damage[1] at its
+    // `range` from one. Its middle crystal grows `size` × `range` long however near what it's
+    // aimed at is, or on `past` that if it's farther (never over `range`), and stops short only
+    // where it meets another wall.
+    // `width`: the middle one's half width, a share of its length, within `thick`.
+    cluster: {
+      enemyKnockbackForce: 4, size: [0.7, 1], past: 0.8, width: 0.065, thick: [0.34, 0.62],
+      // The crystals round the middle one, from the farthest out in: how far along the wall
+      // (× the middle one's half width), how far turned out from it, and their length and half
+      // width (× its), each a little off at random.
+      flanks: [
+        { along: 2.6, deg: 46, length: 0.15, width: 0.5 },
+        { along: 1.7, deg: 30, length: 0.27, width: 0.62 },
+        { along: 0.95, deg: 15, length: 0.48, width: 0.72 },
+      ],
+    },
+    // The look: rose crystals like the druse's. A cluster bursts out of the wall over
+    // grow.time, its crystals up to `late` apart, overshooting by `over`, white-hot and cooling over
+    // `flash`, light swelling at its root, the wall jolted and chips flung off it. Once they've
+    // stood, over `end` they snap apart from the tip down (`breaks`: into how many, at most)
+    // while what's left sinks back into the wall, a few whole. `alpha`: how solid they stand.
+    fx: {
+      color: 0xff8ac8, hot: 0xffe0f0, deep: 0xb0407e, shards: [0xff8ac8, 0xffd0e8, 0xe0609e, 0x8e2a62, 0xfff0f8],
+      alpha: 0.9,
+      grow: { time: 0.09, late: 0.05, over: 0.07, flash: 0.28 },
+      end: { time: 0.4, breaks: 4, whole: 0.25, drift: [0.6, 2], spin: 3 },
+      wall: {
+        glow: { size: 3.4, alpha: 0.55 },
+        bloom: { size: 3.2, alpha: 0.55 }, // and over its base
+        // In the wall behind it: each crystal's end, splintering away over `deep`, and roots from
+        // `base` either side (as `veins`).
+        deep: [1.1, 1.8],
+        roots: {
+          count: 9, base: 0.9, spread: 62, reach: [0.6, 1.7], width: 0.08, wander: 22, alpha: 0.6,
+          fork: { chance: 0.6, deg: [25, 55], length: 0.7 },
+          crystals: { count: [3, 5], length: [0.25, 0.55], width: [0.035, 0.06], lean: [15, 50], alpha: 0.8 },
+          waves: [], mist: { size: 4.6, alpha: 0.8, linger: 0.55 },
+        },
+        flash: { size: 3, grow: 1.7, time: 0.25, alpha: 0.9 },
+        sparks: { count: 26, speed: 16, lifetime: 0.35, size: 0.5, coneDeg: 38, color: 0xff8ac8 },
+        hot: { count: 12, speed: 22, lifetime: 0.28, size: 0.5, coneDeg: 12, color: 0xffffff },
+        chips: { count: 10, speed: [3, 8], size: [0.12, 0.3], spin: 12, life: [0.8, 1.4] },
+        tip: { size: 1.4, time: 0.22 }, // a star where the point of it stops
+        shake: { duration: 0.16, strength: 0.13, frequency: 28 },
+      },
+      body: {
+        flash: { size: 2, grow: 1.7, time: 0.22, alpha: 0.8 },
+        sparks: { count: 22, speed: 10, lifetime: 0.3, size: 0.36, coneDeg: 180, color: 0xff8ac8 },
+      },
+      // The ball's and the body's, in rings laid over one another: `length` × its reach.
+      ball: {
+        rings: [
+          { count: 15, length: [0.82, 1], width: [0.22, 0.32] },
+          { count: 12, length: [0.55, 0.78], width: [0.2, 0.3] },
+          { count: 9, length: [0.28, 0.46], width: [0.15, 0.22] },
+        ],
+        from: 0.12, tilt: 14, bend: { share: 0.5, at: [0.42, 0.58], deg: [22, 66] },
+        flash: { size: 4.2, grow: 1.6, time: 0.26, alpha: 0.9 },
+        sparks: { count: 40, speed: 17, lifetime: 0.36, size: 0.5, coneDeg: 180, color: 0xff8ac8 },
+      },
+      // Inside the wall a swing strikes (src/aspects/wallVeins.js): `waves` of light running `reach`
+      // into it, and `count` veins shooting out as fast as a cluster grows, up to `spread` degrees either side of straight
+      // in, with a few `crystals` off them. They stay for `hold`, then `fade`.
+      veins: {
+        count: 9, spread: 80, reach: [0.6, 2], width: 0.07, wander: 24, alpha: 0.6, hold: 0.55, fade: 0.6,
+        fork: { chance: 0.5, deg: [25, 55], length: 0.7 },
+        crystals: { count: [4, 6], length: [0.3, 0.65], width: [0.035, 0.06], lean: [15, 50], alpha: 0.7 },
+        waves: [{ reach: 2.8, time: 0.5, delay: 0, alpha: 0.6 }, { reach: 2, time: 0.5, delay: 0.1, alpha: 0.3 }],
+        mist: { size: 4.5, alpha: 0.7 },
+        burst: { // back out at the player
+          flash: { size: 1.5, grow: 1.6, time: 0.22, alpha: 0.7 },
+          sparks: { count: 18, speed: 13, lifetime: 0.3, size: 0.4, coneDeg: 70, color: 0xff8ac8 },
+          chips: { count: 6, speed: [2, 6], size: [0.08, 0.2], spin: 12, life: [0.7, 1.2] },
+        },
+      },
+      hit: { count: 16, speed: 12, lifetime: 0.3, size: 0.4, coneDeg: 35, color: 0xffb0da },
+      splinters: { count: 3, speed: [1, 3.5], size: [0.1, 0.26], spin: 10, life: [0.6, 1.2] }, // off every piece that snaps
+      snap: { count: 5, speed: 5, lifetime: 0.25, size: 0.28, coneDeg: 180, color: 0xffd0e8 },
+    },
+  },
 ];

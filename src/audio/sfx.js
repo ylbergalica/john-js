@@ -217,6 +217,36 @@ function roseStutter(v, rate) {
   tone(v, { type: 'square', freq: 160, to: 110, dur: 0.38, vol: 0.02, attack: 0.04, out: chop });
 }
 
+// Rock grinding past rock: a thick low growl that sticks and slips, jerking louder and softer
+// at random, with gravel crackling in it.
+function rockGrind(v, { freq, to, dur, vol }) {
+  const slip = ctx.createGain();
+  slip.gain.setValueAtTime(1, v.t);
+  for (let t = 0.04; t < dur; t += 0.018 + Math.random() * 0.05) slip.gain.setTargetAtTime(0.2 + 0.8 * Math.random(), v.t + t, 0.006);
+  slip.connect(grit(v, 1.8, 0.55));
+  noise(v, { filter: 'lowpass', freq, to, q: 1.2, dur, vol, attack: 0.012, hold: dur * 0.25, out: slip });
+  noise(v, { freq: to * 1.6, to: to * 0.8, q: 2.5, dur, vol: vol * 0.8, attack: 0.02, hold: dur * 0.3, out: slip });
+  noise(v, { filter: 'lowpass', freq: freq * 3.5, to: freq * 2, dur, vol: vol * 0.9, hold: dur * 0.4, out: slip, buffer: crackles() });
+}
+
+// Stone splitting: [when, how loud, its pitch] for each crack, a dry snap with a knock under it.
+function rockCracks(v, cracks) {
+  for (const [at, vol, freq] of cracks) {
+    noise(v, { freq, to: freq * 0.35, q: 1.1, at, dur: 0.1, vol, attack: 0.002 });
+    noise(v, { filter: 'lowpass', freq: freq * 2.6, to: freq * 0.5, at, dur: 0.045, vol: vol * 0.6, attack: 0.001 });
+    tone(v, { type: 'triangle', freq: freq * 0.24, to: freq * 0.1, at, dur: 0.11, vol: vol * 0.5, attack: 0.002 });
+  }
+}
+
+// `n` stones tumbling down over `spread` seconds from `at`, thickest at the start, each a dull knock.
+function rubble(v, n, { at, spread, vol, lo, hi }) {
+  for (let i = 0; i < n; i++) {
+    const k = Math.random() ** 1.4, t = at + spread * k, freq = lo + Math.random() * (hi - lo), loud = vol * (1 - 0.6 * k) * (0.5 + 0.5 * Math.random());
+    tone(v, { type: 'triangle', freq, to: freq * 0.6, at: t, dur: 0.07 + Math.random() * 0.05, vol: loud, attack: 0.002 });
+    noise(v, { freq: freq * 3.2, to: freq * 1.6, q: 1.8, at: t, dur: 0.05, vol: loud * 1.3, attack: 0.002 });
+  }
+}
+
 // ── recipes ────────────────────────────────────────────────────────
 const SOUNDS = {
   // player
@@ -1821,6 +1851,20 @@ const SOUNDS = {
     noise(v, { filter: 'lowpass', freq: 4000, to: 100, at: 0.2, dur: 0.2, vol: 0.4, out: push });
     noise(v, { freq: 500, q: 1.5, at: 0.2, dur: 0.04, vol: 0.3 });
     tone(v, { freq: 45, at: 0.22, dur: 0.5, vol: 0.25, attack: 0.02 });
+  },
+  // Crystarrhage: a cluster driving out of the wall is a mountain splitting, plates grinding past
+  // each other under it and rubble tumbling after (a ball of them, a little higher). Breaking up is
+  // only a little glass shattering, kept quiet.
+  crystalBurst(v) {
+    tone(v, { freq: 66, to: 27, dur: 0.95, vol: 0.38, attack: 0.008 });
+    tone(v, { freq: 128, to: 40, dur: 0.22, vol: 0.3 });
+    rockGrind(v, { freq: 520, to: 130, dur: 0.85, vol: 0.44 });
+    rockCracks(v, [[0, 0.55, 900], [0.045, 0.4, 620], [0.11, 0.44, 760], [0.21, 0.26, 480]]);
+    rubble(v, 11, { at: 0.12, spread: 0.65, vol: 0.13, lo: 75, hi: 230 });
+  },
+  crystalBreak(v) {
+    noise(v, { filter: 'highpass', freq: 5200, to: 3600, dur: 0.09, vol: 0.055 });
+    tinkles(v, 9, { spread: 0.32, vol: 0.027, lo: 2800, hi: 7200 });
   },
   // Nebula: a cloud bursting is a soft airy whump under a wash of dust and a low shimmering
   // chord; gathering, the air is sucked in, rising, with a sparkle climbing over it; each star

@@ -57,6 +57,7 @@ import { nebulaIcon } from './aspects/nebula.js';
 import { moonsilkIcon } from './aspects/moonsilk.js';
 import { zephyrSwingFrames, zephyrIcon } from './aspects/zephyr.js';
 import { blastFrames, shotgunParryFrames, shotgunShell, shotgunHook, shotgunLink, shotgunIcon } from './aspects/shotgun.js';
+import { crystalSprites, crystarrhageIcon } from './aspects/crystarrhage.js';
 import { thunderIcon } from './aspects/thunder.js';
 import { phoenixIcon } from './aspects/phoenix.js';
 import { coinIcon, GEM_CUTS, gemIcon } from './ui.js';
@@ -202,6 +203,7 @@ export function sprites() {
     bloom_petal: bloomPetal(),
     ...propSprites(),
     shard: shard(),
+    ...crystalSprites(),
     oracle_disc: oracleDisc(),
     oracle_disc_exalted: oracleDisc(ORACLE.exalted),
     oracle_glow: oracleGlow(),
@@ -233,6 +235,7 @@ export function icons() {
     moonsilk_icon: moonsilkIcon(),
     zephyr_icon: zephyrIcon(),
     shotgun_icon: shotgunIcon(),
+    crystarrhage_icon: crystarrhageIcon(),
     coin_icon: coinIcon(),
     anger_sign: angerSign(),
     buff_swift: swiftGlyph(),

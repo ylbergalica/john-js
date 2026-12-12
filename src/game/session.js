@@ -19,6 +19,7 @@ export class RunSession {
       parried: new Emitter(), // (attack, the point it was met at)
       enemyDamaged: new Emitter(), // (enemy, damage, cause)
       playerDamaged: new Emitter(), // (player, damage after resistance, raw damage)
+      propBroken: new Emitter(), // (prop): it has just burst
       playerThreatened: new Emitter(), // (player, pendingHit): an attack has connected and lands in a moment (see Player.hitBy)
       adrenalineGained: new Emitter(), // (points added, points offered)
     };

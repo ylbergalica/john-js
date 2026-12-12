@@ -118,6 +118,7 @@ export class Prop extends Entity {
     w.debris.burst(x, y, angle, Math.PI, { ...S, count: S.count - along, spread: r });
     w.sound(T.sounds.break, b.pos);
     this.dropLoot();
+    w.events.propBroken.emit(this);
     this.destroy();
   }
 

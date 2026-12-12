@@ -31,6 +31,8 @@ export class AspectController {
     this.unsubscribe = [
       events.enemyDamaged.on((enemy, damage, cause) => this.others(cause, (a) => a.onEnemyDamaged(enemy, damage, cause))),
       events.enemyKilled.on((enemy, cause) => this.aspects.forEach((a) => (a.data.id !== cause || a.hearsOwnKills) && a.onEnemyKilled(enemy, cause))),
+      events.playerDamaged.on((_player, damage) => this.aspects.forEach((a) => a.onHurt(damage))),
+      events.propBroken.on((prop) => this.aspects.forEach((a) => a.onPropBroken(prop))),
       events.parried.on((attack, contact) => this.aspects.forEach((a) => a.onParry(attack, contact))),
     ];
   }
@@ -63,6 +65,7 @@ export class AspectController {
   onBlink() { for (const a of this.aspects) a.onBlink(); }
   onHitEnemy(enemy, hitPoint) { for (const a of this.aspects) a.onHitEnemy(enemy, hitPoint); }
   onHitProp(prop, hitPoint) { for (const a of this.aspects) a.onHitProp(prop, hitPoint); }
+  onHitWall(at) { for (const a of this.aspects) a.onHitWall(at); }
   // How an equipped aspect changes the player's own look (its data's `identity`), or null.
   get identity() { return this.aspects.find((a) => a.data.identity)?.data.identity ?? null; }
   // Its parry's look, in place of the usual one: an animation's name (its data's `parryLook`), or null.

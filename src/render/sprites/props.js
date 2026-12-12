@@ -352,7 +352,7 @@ function druseCrystals(ctx, px, stage = 0) {
 }
 
 // Each face of a druse crystal, lit side to shaded, brightening from root to tip.
-const DRUSE_FACES = [
+export const DRUSE_FACES = [
   ['#b0407e', '#ff9ad0', '#fff0f8'],
   ['#7a2058', '#e0609e', '#ffc4e2'],
   ['#3e0c30', '#8e2a62', '#c86aa2'],

@@ -22,6 +22,7 @@ import { NebulaAspect } from './nebula.js';
 import { MoonsilkAspect } from './moonsilk.js';
 import { ZephyrAspect } from './zephyr.js';
 import { ShotgunAspect } from './shotgun.js';
+import { CrystarrhageAspect } from './crystarrhage.js';
 
 const ASPECT_TYPES = {
   anchor: AnchorAspect,
@@ -47,6 +48,7 @@ const ASPECT_TYPES = {
   moonsilk: MoonsilkAspect,
   zephyr: ZephyrAspect,
   shotgun: ShotgunAspect,
+  crystarrhage: CrystarrhageAspect,
 };
 
 export function createAspect(player, data) {

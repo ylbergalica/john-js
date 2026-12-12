@@ -40,6 +40,9 @@ export class Aspect {
   onBlink() {} // the player blinked or teleported (an aspect moved them: Flash, Anchor, Predator)
   onHitEnemy(_enemy, _hitPoint) {} // the player's attack landed
   onHitProp(_prop, _hitPoint) {} // the player's attack landed on a prop (a crate and the like)
+  onHurt(_damage) {} // the player was hit and it hurt them (a hit a ward took doesn't count)
+  onHitWall(_at) {} // a swing has just started that reaches a wall, nearest at `at`
+  onPropBroken(_prop) {} // a prop has burst, whatever broke it
   // Any damage or kill, with its cause (a DamageCause or an aspect id). The controller
   // never sends an aspect its own hits, nor its own kills unless it hearsOwnKills.
   onEnemyDamaged(_enemy, _damage, _cause) {}
